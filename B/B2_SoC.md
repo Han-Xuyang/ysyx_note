@@ -874,6 +874,8 @@ grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
 make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
 ```
 
+------
+
 
 
 
