@@ -880,9 +880,9 @@ make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined ref
 
 
 
-#### 关于一些细节的bug复盘
+#### bug复盘：为什么第一条指令被执行了2遍？
 
-bug出现背景：
+bug出现位置：
 
 - `AXI4`总线；必答题Q：`ysyxsoc`测试串口，构建新的AM环境；
 - 实现总线握手：主设备模块有4个状态：IDLE，DELAY，R_WAIT，W_WAIT；
