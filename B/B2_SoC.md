@@ -24,7 +24,7 @@ git show 11a4:semu.c >> 11a4.c   #查看11a4分支下的semu.c文件，并且存
 ==绝对不要==使用这个读档，==比这个存档新的所有记录都将被删除==，这意为着不能随便回到"将来"了.
 
 ```bash
-git reset --hard b87c         #绝对不要使用这个读档
+git reset --hard 2faa0         #绝对不要使用这个读档
 ```
 
 ### b.给分支添加新文件
@@ -70,6 +70,7 @@ git cherry-pick b6eb88(错误提交的Hash编号)
 # 批处理测试
 
 ```shell
+make ARCH=riscv32e-ysyxsoc run ALL="char-test" -j
 make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift" -j
 # 所有测试程序的集合 -j8
 make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift unalign bit add hello-str bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
@@ -454,7 +455,99 @@ end
 >
 > Hint: 为了完成这个任务, 你需要一些链接的知识. 如果你不熟悉, 可以参考"一生一芯"相关的视频和课件.
 
-答：AM程序编译流程：
+答：
+
+启动顺序
+
+```tex
+linker.ld（链接时生效，不是运行时调用）
+        ↓ 决定入口 = _start，分配各段地址，CPU 复位，PC = 0x20000000（MROM 起始）
+--------------------------------------------
+start.S 的 _start      ← 真正的第一条指令
+        ↓ 设 gp/sp、复制 .data、清 .bss
+call _trm_init
+        ↓
+---------------------------------------------
+trm.c 的 _trm_init
+        ↓ 调用 main(mainargs)
+main
+        ↓ 返回
+halt(ret)
+```
+
+
+
+##### `linker.ld`
+
+**在链接时做两件事：**
+
+1. **分配各段的` VMA / LMA`**：代码放 `MROM`，`.data` 的 `VMA` 在 `SRAM`、`LMA` 在 `MROM`，`.bss` 只在 `SRAM`；
+2. **定义符号**：`_data_lma`(MA)、`_data_start`(SA)、`_data_size`(LEN)、`_stack_top`、`_bss_start/_end`，并标记入口地址 `ENTRY(_start)`。
+
+不复制任何东西，`linker.ld`只分配地址、定义符号。
+
+复制 `.data`、清零 `.bss` 是 `start.S` 在运行时、跳 `main` 之前做的。
+
+
+
+把 bin 烧录 / 加载到 `MROM`（或仿真器按 LMA 把 bin 铺到 MROM），于是 `MROM` 的布局，：
+
+```
+MROM (0x20000000 ~ 0x20001000)
+┌────────────────────────────┐ 0x20000000
+│ .text 指令                  │
+├────────────────────────────┤ 0x20000100
+│ .rodata                    │
+├────────────────────────────┤ 0x20000120
+│ 64 00 00 00   ← a=100 初值  │  ← 这个物理地址 = LMA = _data_lma
+└────────────────────────────┘
+
+SRAM (0x0f000000 ~ 0x0f002000)
+┌────────────────────────────┐ 0x0f000000
+│ ???? ???? ???? ????        │  ← 上电是垃圾值，a 的 VMA 在这
+└────────────────────────────┘
+```
+
+
+
+运行 `start.S` 后， `SRAM` 的布局，即 `VAM`：
+
+```
+SRAM (0x0f000000 ~ 0x0f002000, 8K)
+┌─────────────────────────┐ 0x0f000000
+│ .data                   │  ← 有初值的全局变量（start.S 从 MROM 复制来）
+├─────────────────────────┤ _data_end
+│ .bss                    │  ← 无初值/初值 0 的全局变量（start.S 清零）
+├─────────────────────────┤ _bss_end
+│ (对齐填充到 0x1000)      │
+├─────────────────────────┤ _heap_start  ← 堆起点
+│                         │
+│      堆 (向上增长)       │  ← malloc 分配
+│            ↓            │
+│                         │
+│            ↑            │
+│      栈 (向下增长)       │  ← 函数调用栈
+├─────────────────────────┤ _stack_top = _pmem_end
+└─────────────────────────┘ 0x0f002000
+```
+
+
+
+##### 什么是 `VAM` / `LMA` ？
+
+ `VAM` ：程序运行时被访问变量的地址；
+
+ `LMA` ：变量的初值字节在 `bin` 镜像里的地址，`start.S` （即 `bootloader`）时，会把 `LMA` 里面需要复制到 `SRAM` 的数据（即.data）复制到 `SRAM` ，生成新的 `VMA` ；
+
+上述两者与 `MMU` 的虚拟/物理地址无关。
+
+
+
+**VMA 是"程序运行时这个符号在哪"（代码访问用它），LMA 是"这个对象的初值在镜像里在哪"（bootloader 复制时读它）。`.data` 的 VMA 在 SRAM、LMA 在 MROM，所以需要搬；`.text` 的 VMA=LMA 在 MROM，所以不用搬。跟 MMU 的虚拟/物理地址无关。**
+
+------
+
+AM程序编译流程：
 
 ```tex
 trm.c ──编译──> trm.o ──链接──> dummy.elf ──objcopy──> dummy.bin
@@ -462,7 +555,7 @@ trm.c ──编译──> trm.o ──链接──> dummy.elf ──objcopy─�
 ```
 
 - **编译**：每个 `.c` 变成 `.o`，里面是一堆**段（section）**：代码放 `.text`，只读数据放 `.rodata`，有初值的全局变量放 `.data`，无初值的全局变量放 `.bss`。
-- **链接**：`ld` 把多个 `.o` 拼成一个 `.elf`，**决定每个段放在哪个地址**。决定"放哪个地址"的规则，就写在**链接脚本**里。
+- **链接**：`ld` 把多个 `.o` 拼成一个 `.elf`，**决定每个段放在哪个地址**。决定"放哪个地址"的规则，就写在**链接脚本**`link.ld`里。
 
 ------
 
@@ -507,7 +600,7 @@ b.竟然有自己的语法`.ld`！下面代码中是对`.data`重定位：
 改后的`SRAM`的完整布局: 
 
 ```tex
-SRAM: 0x0f00_0000 ~ 0x0f01_ffff  (128K，真实内存)
+SRAM: 0x0f00_0000 ~ 0x0f00_0fff  (8K，真实内存)
 
 0x0f00_0000  ┌──────────────┐
              │ .data        │  ← 真实占用
@@ -775,16 +868,18 @@ start.S  →  trm.c (_trm_init)  →  main()
 
 
 
+实现 `putch()`.
 
+UART 16550  `0x1000_0000~0x1000_0fff`
 
 ##### 先认识 UART 16550 的两个寄存器
 
-| 偏移 | 寄存器                               | 作用                    |
-| :--- | :----------------------------------- | :---------------------- |
-| `+0` | **THR**（Transmit Holding Register） | 写这里 = 发送一个字符   |
-| `+5` | **LSR**（Line Status Register）      | 读这里 = 查看 UART 状态 |
+| 偏移 | 寄存器                                 | 作用                    |
+| :--- | :------------------------------------- | :---------------------- |
+| `+0` | **`THR`**（Transmit Holding Register） | 写这里 = 发送一个字符   |
+| `+5` | **`LSR`**（Line Status Register）      | 读这里 = 查看 UART 状态 |
 
-**LSR 的 bit5（`0x20`）叫 THRE（Transmit Holding Register Empty）**：
+**`LSR` 的 `bit5`（第 6 bit）叫 `THRE`（Transmit Holding Register Empty）**：
 
 - `THRE = 1`：THR 为空，**可以写新字符**
 - `THRE = 0`：THR 里还有字符没发完，**此时写会覆盖/丢失**
@@ -874,15 +969,13 @@ grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
 make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
 ```
 
-------
 
 
 
 
+#### 关于第一条指令执行2遍的bug复盘
 
-#### bug复盘：为什么第一条指令被执行了2遍？
-
-bug出现位置：
+bug出现背景：
 
 - `AXI4`总线；必答题Q：`ysyxsoc`测试串口，构建新的AM环境；
 - 实现总线握手：主设备模块有4个状态：IDLE，DELAY，R_WAIT，W_WAIT；
@@ -974,3 +1067,177 @@ X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
 
 
 
+# 整个程序的 PC 从`MROM_BASE-4` 开始
+
+`top`模块
+
+- reset时 `pc <= MROM_BASE-4`；
+
+`IFU`模块
+
+- 修改判断`pc_able`的合法范围；
+
+- `ifu_exe`在`MROM_BASE - 4` 时为 1；
+
+`Xbar`模块
+
+- `MROM_BASE - 4`时返回 IR 为1；
+
+`IDU`模块
+
+-  IR 为1时 ，`sel == 32’hffff_ffff`；不要用op，避免错误
+
+`EXU`模块
+
+- 特殊处理 `sel == 32’hffff_ffff`时的 `snpc`，因为此时指令无法正常译码。
+
+
+
+  B2-构建新的AM环境
+
+​    
+
+​    继续解决第一条指令被执行2遍的问题
+
+​    因为不能删除IR寄存器，可能影响后面的功能！！
+
+​    所以前面改过的需要重新改，发现2个问题：
+
+​    
+
+​    1）经过测试，不管何时给 IR寄存器 赋值，第一条被赋值给 IR 寄存器的指令都会被执行2遍，因为时序的延迟因素，所以整个程序从 PC = MROM - 4 开始执行，比较合理；
+
+​    
+
+​    2）由于 soc 无法识别 MROM 地址范围以外的addr，故无法正确返回 io_master_ 的相关信号，所以需要特殊处理 MROM - 4 时的地址；
+
+​    
+
+由上述两点，以及助教的提示，得出一个新的解决思路：
+
+整个程序的 PC 从MROM_BASE-4 开始
+
+top模块：reset时， pc <= MROM_BASE-4；
+
+IFU模块：修改判断pc_able的合法范围；ifu_exe在MROM_BASE - 4 时为 1；
+
+Xbar模块：MROM_BASE - 4时返回 IR 为1；
+
+IDU模块：IR 为1时 ，sel == 32’hffff_ffff，不要用op，避免错误；
+
+EXU模块：特殊处理 sel == 32’hffff_ffff时的 snpc，因为此时指令无法正常译码。
+
+还没测试，过几天试试！
+
+
+
+![image-20261122113414334](/home/Yang/.config/Typora/typora-user-images/image-20261122113414334.png)
+
+<img src="/home/Yang/.config/Typora/typora-user-images/image-20261122113329620.png" alt="image-20261122113329620"  />
+
+
+
+![image-20261122150820988](/home/Yang/.config/Typora/typora-user-images/image-20261122150820988.png)
+
+
+
+在pc变化上遇到了问题，
+top.v 中：
+always @(posedge clock) begin
+    if (reset) pc <= MROM_BASE;
+    else if (SimpleBus_pc_wen) begin 
+      pc <= snpc; 
+    end
+  end
+
+在IFU.v
+assign ifu_arAddr = pc;  // 锁存 pc
+
+
+在EXU.v
+ wire jump_en;
+  assign jump_en = (sel == 32'h9 && (Reg[rs1] != Reg[rs2])) ? 1 :  //bne指令
+      (sel == 32'hd && (Reg[rs1] == Reg[rs2])) ? 1 :  //beq指令
+      (sel == 32'hf && ($unsigned(
+          Reg[rs1]
+      ) >= $unsigned(
+          Reg[rs2]
+      ))) ? 1 :  //bgeu指令
+      (sel == 32'he && (Reg[rs1] >= Reg[rs2])) ? 1 :  //bge指令
+      (sel == 32'h10 && (Reg[rs1] < Reg[rs2])) ? 1 :  //blt
+      (sel == 32'h11 && ($unsigned(
+          Reg[rs1]
+      )) < ($unsigned(
+          Reg[rs2]
+      ))) ? 1 :  //bltu
+      0;
+
+  assign dnpc = (sel == 32'h1) ? (Reg[rs1] + imm) :  //jalr指令
+      (sel == 32'hb) ? inst_pc + imm :  //jal
+      ((sel==32'h9 || sel==32'hd || sel==32'he || sel==32'hf || 
+  sel==32'h10|| sel==32'h11) && jump_en == 1)  ? inst_pc + imm :  //bne指令：把要跳转的距离传出去
+      (sel == 32'h2f) ? csr_read(
+          12'h305
+      ) :  //ecall指令: dnpc = mtvec
+      (sel == 32'h30) ? csr_read(
+          12'h341
+      ) :  //mret指令 : dnpc = mepc
+      inst_pc + 32'h4;
+
+  // //下一条要执行的指令snpc
+  assign snpc = 
+(sel==32'h1 || sel==32'h9 || sel==32'hb || sel==32'hd   || 
+ sel==32'he || sel==32'hf || sel==32'h10 || sel==32'h11 ||
+ sel==32'h2f|| sel==32'h30 ) ? dnpc & 32'hfffffffc : 
+inst_pc + 4;
+
+在Xbar.v
+always @(posedge clock) begin
+    if (reset) begin
+      xbar_state    <= X_IDLE;
+      lsu_serve_num <= 1'b0;
+      Xbar_slave    <= NULL;
+      IR <= 0;
+      SimpleBus_reg_wen <= 0;
+      inst_pc <= MROM_BASE;
+
+    end else begin
+      case (xbar_state)
+    
+        X_IDLE: begin
+          SimpleBus_reg_wen <= 0; 
+          if (grant_lsu) begin
+            lsu_serve_num <= 1'b1;  // 标记这一轮已经给了 LSU
+            Xbar_slave   <= (select_mrom) ? MROM : 
+                            (select_sram) ? SRAM : 
+                            (select_device) ? DEVICE : 
+                            (select_clint)? CLINT : 
+                            NULL;
+            xbar_state <= X_LSU_RUN;
+    
+          end else if (grant_ifu) begin
+            xbar_state    <= X_IFU_RUN;
+            lsu_serve_num <= 1'b0;   // IFU 被服务，清除标记
+            Xbar_slave    <= MROM;
+            $display("grant_ifu Here");
+          end
+    
+        end
+    
+        X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
+          // IFU 读事务完成（R 通道握手）
+          if (ifu_rValid && ifu_rReady) begin
+            if (ifu_rResp == 2'b00) begin
+              IR <= io_master_rdata;
+              SimpleBus_reg_wen <= 1;
+              inst_pc <= ifu_arAddr; 
+              xbar_state <= X_IDLE;
+              $strobe("X_IFU_RUN 完成 Here!");
+              $strobe("inst_pc = %h",inst_pc);
+            end
+          end
+        end
+
+现在只能执行完第一条指令，第二条指令不进行取值，为什么？哪里有问题
+
+![image-20261122223548475](/home/Yang/.config/Typora/typora-user-images/image-20261122223548475.png)
