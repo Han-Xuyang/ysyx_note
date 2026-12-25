@@ -569,7 +569,7 @@ X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
 
 
 
-##### <a id="second-review"></a>第二次复盘
+##### 第二次复盘
 
 假设程序是：
 
