@@ -65,7 +65,7 @@ git switch tracer-ysyx  # 切换到最终需要提交到的分支下
 git cherry-pick b6eb88(错误提交的Hash编号) 
 ```
 
-
+make ARCH=riscv32e-ysyxsoc run ALL="recursion crc32 if-else shift unalign bit add bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
 
 # 批处理测试
 
@@ -87,6 +87,26 @@ run: insert-arg
 ```
 
 最大可以一次并行`-j`14个测试文件，但是15个会闪退，可能是内存上限，可以依靠`-j4`或者`-j8`来规定最大并行数量。
+
+
+
+# 从一堆 Warning 里挖出 Error
+
+`Verilator` 默认会把所有 warning 都打出来，把真正的 error 淹没。下面几招可以把 error 单独揪出来。
+
+方法 1：把输出重定向到文件，再 `grep`（最直接）
+
+```bash
+make ARCH=riscv32e-npc run ALL=dummy > build.log 2>&1
+# 然后 只看错误
+grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
+```
+
+写法 2：一边跑一边过滤，只显示错误
+
+```bash
+make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
+```
 
 ------
 
@@ -447,6 +467,207 @@ end
 
 ### 为`ysyxSoC`添加AM运行时环境
 
+#### bug复盘：关于第一条指令执行2遍
+
+##### 第一次复盘
+
+bug出现背景：
+
+- `AXI4`总线；必答题Q：`ysyxsoc`测试串口，构建新的AM环境；
+- 实现总线握手：主设备模块有4个状态：IDLE，DELAY，R_WAIT，W_WAIT；
+- 总线桥`Xbar`有三个状态：IDLE，`X_RUN_IFU` ，`X_RUN_LSU`；
+
+
+
+###### 1）复位reset
+
+**bug-1：如果是`reset(2)`,那么复位的时刻不恰当，导致指令重复执行**
+
+<img src="https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023182730957.jpg" alt="image-20261023182730957" style="zoom:150%;" />
+
+```C++
+reset(int n); // 复位
+cycle(int n); // 复位后恢复
+```
+
+复位位置：在`int main(…) `内部，在开始运行第一条指令之前；
+
+结论：`AXI4` 总线状态机复位需要多拍，所以 n 至少为 10,甚至可以更高。
+
+![image-20261023183907083](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023183907083.jpg)
+
+
+
+###### 2）Valid的拉高和恢复
+
+**bug-2：`IFU`和`LSU`模块在执行同一条指令期间内多次拉高`Valid`.**
+
+![image-20261023185216079](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023185216079.jpg)
+
+出现这个bug的主要原因是实现总线时，我对于`AXI4-Lite`总线规定的一个误区。
+
+避免死锁和活锁的两条核心准则：
+
+1. **`VALID` 不依赖于 `READY`**（避免死锁）；
+2. **`VALID` 一旦有效，必须保持到握手成功**（避免活锁）。
+
+![123](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/123.jpg)
+
+综上我就认为`arValid`一旦拉高，必须等到 R 通道完成时才能恢复为0，但是其实在`arReady`拉高后，就相当于 AR 事务握手成功，此时`arValid`就可以恢复为0；`awValid` 和 `wValid` 同理，只是两者需要注意先后顺序。
+
+下面是`LSU`在`IDLE`状态的伪代码，仅供参考：
+
+```verilog
+IDLE: begin
+    // AW
+    if (!lsu_awValid) begin
+        if (addr_able) $fatal(...);
+        lsu_awValid <= 1;
+        ...
+    end else if (lsu_awReady) // 握手成功
+        lsu_awValid <= 0;
+    ...
+end
+```
+
+
+
+###### 3）bug-3：第一条指令被执行2次
+
+若是` IR <= io_master_rdata;` ，
+
+```verilog
+X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
+    // IFU 读事务完成（R 通道握手）
+    if (ifu_rValid && ifu_rReady) begin
+        if (ifu_rResp == 2'b00) begin
+            IR <= io_master_rdata; // IR需要等一个时钟周期才有效
+            xbar_state <= X_IDLE;
+        end 
+    end
+```
+
+那么，IR就会被延迟一次，执行2遍第一条指令：
+
+![image-20261023193422518](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023193422518.jpg)
+
+修改：`io_master_rdata` 直接传给 `IDU`模块 进行译码。
+
+
+
+###### 4）其他设计
+
+`ifu_addr` 和 `pc` 赋值：`ifu_addr` 是 `reg` 还是 组合逻辑，都不影响；
+
+`Simple_pc_wen` 必须在当前指令执行期间拉高，拉高代表当前指令执行将在下一个时钟周期结束后稳定；
+
+
+
+###### 第一次复盘总结
+
+这样修改虽然可以运行成功，但是删除了`IR`，这样可能会影响后续的执行，所以要把`IR`加回去。
+
+
+
+##### 第二次复盘
+
+假设程序是：
+
+```
+0x20000000: A  addi  s0, x0, 0       (sel = 0xc)
+0x20000004: B  auipc t0, 0           (sel = 0xa)
+0x20000008: C  addi  t0, t0, 0xcc    (sel = 0xc)
+```
+
+我的寄存器组就在`EXU`模块内部，就是执行完直接就可以写入，我现在的问题是`pc`变化不对，第一条指令是`addi`，执行前是`pc=0x20000000`，取出并赋值 `IR` 后，`pc+4`,执行完`addi`，`pc`再一次+4, 应该加一次就够了，非要加2次。
+
+`snpc`和`pc`是组合逻辑，`pc_wen`等于 `ifu_handshake_done`, 取出来并赋值`IR`后，`pc <= snpc`, 此时`snpc`就变为了`snpc + 4,` 也就是`pc+8`, 执行完`addi`后，需要写入寄存器，写入寄存器的`reg_wen` 也是 `ifu_handshake_done`，这时候新的`pc`（即`pc+4`）已经取出了下一条指令，与时此时执行`ifu_handshake_done =1`, 写入寄存器和 `pc <= snpc` 同时被执行了一遍。此时 `pc=pc+8` ,但是执行完第一条指令应该为 `PC+4`, 这就不对了。
+
+
+
+###### 旧设计
+
+只看阶段就是一个很标准的两段重叠：
+
+|         指令         | ①                             | ②                                                     | ③                                                      | ④                                                     |
+| :------------------: | ----------------------------- | ----------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| **A** @ `0x20000000` | **IF** 取 A `pc = 0x20000000` | **ID/EX/WB** `addi` 应 `0x20000000` 实 `0x20000004` ✗ | —                                                      | —                                                     |
+| **B** @ `0x20000004` | —                             | **IF** 取 B `pc = 0x20000004`                         | **ID/EX/WB** `auipc` 应 `0x20000004` 实 `0x20000008` ✗ | —                                                     |
+| **C** @ `0x20000008` | —                             | —                                                     | **IF** 取 C `pc = 0x20000008`                          | **ID/EX/WB** `addi` 应 `0x20000008` 实 `0x2000000c` ✗ |
+| **D** @ `0x2000000c` | —                             | —                                                     | —                                                      | **IF** 取 D `pc = 0x2000000c`                         |
+
+
+
+###### 修改方案
+
+删除取指/执行重叠，改为串行化 取指 → 等待提交 → 下一次取指：
+
+- `IFU` 取到指令后，**等当前指令 commit 完成后再开始下一次取指**
+- 取指完成时锁存当前指令地址到 `ir_pc`
+- `EXU` 中所有当前指令 PC 相关计算全部使用 `ir_pc`
+- 用显式的 `commit` 驱动 PC 更新、寄存器写回、`IFU` 放行
+
+###### 新设计
+
+| 指令（自己的地址）   | ①                                                        | ②                                                            | ③                           | ④                                                            |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------ |
+| **A** @ `0x20000000` | **IF** 取 A `pc=0x20000000` 沿：`IR←A, ir_pc←0x20000000` | **ID/EX/`WB`** `ir_pc=0x20000000` ✓ 沿：`Reg←wdata, pc←0x20000004` | —                           | —                                                            |
+| **B** @ `0x20000004` | —                                                        | —                                                            | **IF** 取 B `pc=0x20000004` | **ID/EX/`WB`** `ir_pc=0x20000004` ✓ 沿：`Reg←wdata, pc←0x20000008` |
+
+当前设计是**完全串行化**的：取指 → 等待提交 → 下一次取指，没有取指/执行重叠，所以也不需要 flush 逻辑。
+
+
+
+以一条普通 ALU 指令为例（结合 `IFU.v`、`top.v`）：
+
+|           时刻           |       `IFU` 状态        | 发生的事情                                                   |
+| :----------------------: | :---------------------: | :----------------------------------------------------------- |
+|           `T0`           |        `R_WAIT`         | 控制信号更新 `ifu_rValid && ifu_rReady && ifu_rResp`（即 `ifu_handshake_done`）为 1 |
+|       `T0` 上升沿        | `R_WAIT -> WAIT_COMMIT` | 1）top 执行 `ir_pc <= pc`、`ir_valid <= 1`；<br />2）`Xbar` 执行 `IR <= rdata`； |
+| `T1`（WAIT_COMMIT 期间） |      `WAIT_COMMIT`      | 1）`IDU` 根据新的`IR`译码出新的 `sel`,`imm`等；<br />2）`EXU` 用 `ir_pc` 组合计算 `dnpc/snpc/wdata`；<br />3）控制信号更新 `commit = ir_valid` 为 1 |
+|       `T1` 上升沿        |  `WAIT_COMMIT -> IDLE`  | 1）`Reg[waddr] <= wdata`写寄存器等；<br />2）`if(commit) pc <= snpc`更新`PC`；<br />3）控制信号更新`ir_valid <= 0`；<br />`IFU` 回 `IDLE` `ifu_state <= IDLE;` |
+
+所以：
+
+1. **`ir_pc` 是在 `R_WAIT` 握手成功那一拍（`ifu_handshake_done`）保存的**，和 `Xbar` 锁存 `IR` 是同一个边沿。也就是说，它不是等到 `WAIT_COMMIT` 才保存，而是进入 `WAIT_COMMIT` 的同一个边沿就已经锁好了 `ir_pc` 和 `IR`。
+2. 到 `commit` 为 1 的那个上升沿时，**寄存器写回、`CSR/ebreak`、`pc <= snpc`、`ir_valid <= 0`、`IFU` 回到 `IDLE` 全部发生在同一拍**。
+
+对 load/store，`WAIT_COMMIT` 会停多拍，因为 `commit = ir_valid && (mem_op ? lsu_handshake_done : 1'b1)` 要等 `LSU` 握手完成；但最终也是在同一拍完成 `Reg <= lsu_rdata` 和 `pc <= snpc`。
+
+
+
+###### 和你之前版本的区别
+
+严格来说，“`pc` 更新和写 reg 在同一拍”在旧版里也是成立的（都在 `ifu_handshake_done` 那一拍）。真正的变化有两点：
+
+- **解耦了“取指地址”和“当前指令地址”**：
+  旧版只有 `pc`，它既是 `IFU` 的取指地址，又被 `EXU` 拿来算 `auipc/jal/jalr/branch`。取指握手时 `pc` 就已经 +4，所以当这条指令还在 `IR` 里执行时，`pc` 已经指向下一条，导致 PC 相关计算全部多 4，顺序执行时看起来就是一条指令推进了两次 `pc+4`。
+  新版把当前指令地址冻结在 `ir_pc`（取指握手时锁存），所有 PC 相关运算都改用 `ir_pc`。
+- **`pc` 的更新时机从“取指完成”推迟到“commit”**：
+  现在 `pc <= snpc` 只在 `commit` 那拍发生，而且 `IFU` 在 `WAIT_COMMIT` 里等 `commit` 后才回 `IDLE` 发起下一次取指，所以`pc` 每条指令只推进一次，`pc` 在整个 `WAIT_COMMIT` 期间始终等于 `ir_pc`。
+
+也就是说，当前设计是**完全串行化**的：取指 → 等待提交 → 下一次取指，没有取指/执行重叠，所以也不需要 flush 逻辑。
+
+`ir_pc` 目前其实和 `pc` 在指令执行期间数值相同，但它把“这条指令自己的地址”显式表达出来了，以后如果要做预取/流水重叠，继续用 `ir_pc` 就是对的。
+
+
+
+###### 第二次复盘总结（重点）
+
+唯一额外出现的问题：`AXI4`总线在`LSU`和`SOC`通信的时候，`LSU`的`AW`事务被多次来回拉高拉低，导致无法进入`B`事务，原因是：
+
+- 先判断 `aw_valid`，在判断 `b_valid`
+- 判断拉高 `aw_valid` 的条件是：只要`aw_valid==0`，则拉高
+- 再检测到` if (aw_valid && aw_ready) `后，还原 `aw_valid=0`
+
+于是就导致来回进入`AW`，而无法进入B事务。
+
+修改：还原 `aw_valid=0`的时机变为 响应B事务时和 `b_valid=0`一起还原，其余的依旧是当成两个独立的事务。
+
+其实这2个事务分开写，还是一起写的情况不一定，需要具体分析，前面我使用 取指/执行重叠 的时候，就需要写成两个完全独立的事务，但是变为 串行化后，就需要考虑一起 `valid` 还原。
+
+------
+
 #### Q：为`ysyxSoC`添加AM运行时环境
 
 > [!IMPORTANT]
@@ -455,7 +676,7 @@ end
 >
 > Hint: 为了完成这个任务, 你需要一些链接的知识. 如果你不熟悉, 可以参考"一生一芯"相关的视频和课件.
 
-答：
+A：
 
 ##### 启动的完整过程
 
@@ -479,7 +700,7 @@ g++ 编译链接 → 生成 C++ 类 obj_dir/VysyxSoCFull（含所有子模块寄
 
 `start.S`、`trm.c` 编译成 `.o`；再根据`linker.ld` 把多个`.o` 链接 成**一个可执行文件** `IMG`。
 
-> [!NOTE]
+> [!TIP]
 >
 > 在`linker.ld` 内部标记 `ENTRY(_start)` 并把 `.text` 放到 `MROM`（`0x20000000`）。
 
@@ -505,8 +726,8 @@ g++ 编译链接 → 生成 C++ 类 obj_dir/VysyxSoCFull（含所有子模块寄
 （二）**硬件跑起来以后，仿真机开机（内部 RISC-V CPU 开始工作）**：
 
 1.  `PC` 从 `MROM` 的 `0x20000000` 取指；
-2. 依次执行仿真机翻译好的`IMG` 里的机器码：`start.S:_start` → 设栈/搬 `.data`/清 `.bss` → `call _trm_init` → `trm.c` → `int main()` → `dummy.c` → `halt(ret)` .
-3. 宿主机监视器捕获 `ebreak`，结束仿真。
+2.  依次执行仿真机翻译好的`IMG` 里的机器码：`start.S:_start` → 设栈/搬 `.data`/清 `.bss` → `call _trm_init` → `trm.c` → `int main()` → `dummy.c` → `halt(ret)` .
+3.  宿主机监视器捕获 `ebreak`，结束仿真。
 
 
 
@@ -586,11 +807,7 @@ b.竟然有自己的语法`.ld`！下面代码中是对`.data`重定位：
 
  `LMA` ：变量的初值字节在 `bin` 镜像里的地址，`start.S` （即 `bootloader`）时，会把 `LMA` 里面需要复制到 `SRAM` 的数据（即.data）复制到 `SRAM` ，生成新的 `VMA` ；
 
-上述两者与 `MMU` 的虚拟/物理地址无关。
-
-
-
-**`VMA` 是"程序运行时这个符号在哪"（代码访问用它），`LMA` 是"这个对象的初值在镜像里在哪"（`bootloader` 复制时读它）。`.data` 的 `VMA` 在 `SRAM`、`LMA` 在 `MROM`，所以需要搬；`.text` 的` VMA=LMA` 在 `MROM`，所以不用搬。上述地址复制变换与 `MMU` 的虚拟/物理地址无关**.
+`.data` 的 `VMA` 在 `SRAM`、`LMA` 在 `MROM`，所以需要搬；`.text` 的` VMA=LMA` 在 `MROM`，所以不用搬。**<u>上述两者与 `MMU` 的虚拟/物理地址无关。</u>**
 
 
 
@@ -603,9 +820,7 @@ b.竟然有自己的语法`.ld`！下面代码中是对`.data`重定位：
 | `.data`   | **`SRAM`**     | **`MROM`**     | ✅ 必须搬       |
 | `.bss`    | `SRAM`         | 无             | ✅ 清零，不搬   |
 
-
-
-把 bin 烧录 / 加载到 `MROM`（或仿真器按 `LMA` 把 `bin` 铺到 `MROM`），于是 `MROM` 的布局，：
+把 bin 烧录 / 加载到 `MROM`（或仿真器按 `LMA` 把 `bin` 铺到 `MROM`），于是 `MROM` 的布局：
 
 ```
 MROM (0x20000000 ~ 0x20001000)
@@ -622,8 +837,6 @@ SRAM (0x0f000000 ~ 0x0f002000)
 │ ???? ???? ???? ????        │  ← 上电是垃圾值，a 的 VMA 在这
 └────────────────────────────┘
 ```
-
-
 
 运行 `start.S` 后， `SRAM` 的布局，即 `VAM`：
 
@@ -646,81 +859,47 @@ SRAM (0x0f000000 ~ 0x0f002000, 8K)
 └─────────────────────────┘ 0x0f002000
 ```
 
-
-
 ------
 
 ###### 修改 `start.s`
 
+简单的来说，就是按照`ld`的设置：
+
+- 拷贝 `.data` 段：把`LMA`里面的`.data`的内容挪到 `VMA` 里面；
+- 清零 `.bss` 段：初始化都为零，避免垃圾值。
+
+其他注意点：
+
+**保证 $0 为零**
+
 ```asm
 _start:
-  mv s0, zero
+  mv s0, zero 
 ```
 
-**`s0 = 0`**。这是约定俗成，让 `s0/fp` 为零，避免后面不知道值时误用。
-
-```asm
-  la t0, _data_lma       /* t0 = .data 在 flash/MROM 中的位置 */
-  la t1, _data_start     /* t1 = .data 在 SRAM 中的目标起始 */
-  la t2, _data_end       /* t2 = .data 在 SRAM 中的目标结束 */
-1:
-  bge t1, t2, 2f
-  lw a0, 0(t0)
-  sw a0, 0(t1)
-  addi t0, t0, 4
-  addi t1, t1, 4
-  j 1b
-2:
-```
-
-**拷贝 `.data` 段**。为什么需要拷？
-
-- 编译时，`.data` 的初始值（比如 `int counter = 42;`）**存在 ROM/flash/MROM 里**（因为上电就有数据，只能放只读存储器）——这是它的 **LMA（Load Memory Address）**。
-- 但程序运行时，`.data` 需要**可读写**，所以必须位于 SRAM/RAM —— 这是它的 **VMA（Virtual/Runtime Memory Address）**。
-- **LMA ≠ VMA** 时，启动阶段就必须把数据从 LMA 搬到 VMA，否则 C 一读 `counter` 就是 garbage。
-
-`_data_lma / _data_start / _data_end` 都是**链接脚本定义**的符号（`PROVIDE(...)`），本质上是地址常量。
-
-```asm
-  la t0, _bss_start
-  la t1, _bss_end
-3:
-  bge t0, t1, 4f
-  sw zero, 0(t0)
-  addi t0, t0, 4
-  j 3b
-4:
-```
-
-**清零 `.bss` 段**。C 标准规定：**未显式初始化的全局变量/静态变量初值为 0**。但：
-
-- `.bss` 在可执行文件中**不占空间**（否则每个大数组都会撑爆文件），只是"占个位置"。
-- SRAM 上电后**内容是不确定的**（可能残留上次数据）。
-- 所以**必须由启动代码手工清零**，否则 `int arr[1024];` 读出来的就是垃圾。
+**设置栈指针**
 
 ```asm
   la sp, _stack_pointer
 ```
 
-**设置栈指针**。`_stack_pointer` 也是链接脚本定义的（通常指向一段预留 SRAM 的末尾，栈向下增长）。这一句之后，C 才有资格被调用。
+`_stack_pointer` 也是链接脚本定义的（通常指向一段预留 `SRAM` 的末尾，栈向下增长）。这一句之后，C 才有资格被调用。
 
-```asm
-  call _trm_init
-```
 
-**终于，进入 C 世界**。`_trm_init` 是 `trm.c` 里的函数。它的任务是：
 
-```c
-// trm.c（示意）
-extern int main(const char *args);
-void _trm_init() {
-    // 可能做一些 board_init()、串口初始化
-    int ret = main(...);          // 调用真正的 main
-    halt(ret);
-}
-```
+###### `sw`生成的地址范围？
+
+根据`ld`来定义 `LMA` 和 `VMA` ，机器指令在运行时会使用 `VMA` 的地址，所以`sw` / `load` 生成或者使用的地址都是 `VMA` 的地址。
+
+|      |         `VMA`（`> sram`）         |           `LMA`（`AT> mrom`）            |
+| :--: | :-------------------------------: | :--------------------------------------: |
+| 含义 | 程序**运行时**访问 `.data` 的地址 | `.data` 的**初值**在镜像文件里存放的地址 |
+|  值  |            `SRAM_BASE`            |               `MROM_BASE`                |
+| 谁用 |   运行时 `sw`/`lw` 访问全局变量   |       `start.S` 启动时拷贝的源地址       |
 
 ---
+
+
 
 
 
@@ -749,334 +928,254 @@ void putch(char ch) {
 }
 ```
 
-
-
 ------
 
-##### （待定 学习到这里了）
+#### Q：无法运行的测试
 
-问题2：是不是根据ld来生成汇编程序，sw写数据的地址也会变成SRAM的范围？
+> [!NOTE]
+>
+> 尝试在`ysyxSoC`中运行`cpu-tests`中的`fib`, 你将发现运行失败. 尝试阅读提示信息, 你觉得应该如何解决这个问题?
 
-|      |          VMA（`> sram`）          |            LMA（`AT> mrom`）             |
-| :--: | :-------------------------------: | :--------------------------------------: |
-| 含义 | 程序**运行时**访问 `.data` 的地址 | `.data` 的**初值**在镜像文件里存放的地址 |
-|  值  |            `SRAM_BASE`            |               `MROM_BASE`                |
-| 谁用 |   运行时 `sw`/`lw` 访问全局变量   |       `start.S` 启动时拷贝的源地址       |
+A：我可以正常运行，问了下AI，这个C程序主要是测试是否解决了`MROM`不可写的问题，在运行时把 `.data` 的 `VMA` 搬运到可写的 `SRAM` 中。
 
-
-
-`ysyxSoC`包含的外围设备和相应的地址空间.
-
-| 设备           | 地址空间                                     |
-| -------------- | -------------------------------------------- |
-| CLINT          | `0x0200_0000~0x0200_ffff`                    |
-| SRAM           | `0x0f00_0000~0x0fff_ffff`  结尾`0x0f00_1fff` |
-| UART16550      | `0x1000_0000~0x1000_0fff`                    |
-| SPI master     | `0x1000_1000~0x1000_1fff`                    |
-| GPIO           | `0x1000_2000~0x1000_200f`                    |
-| PS2            | `0x1001_1000~0x1001_1007`                    |
-| MROM           | `0x2000_0000~0x2000_0fff`                    |
-| VGA            | `0x2100_0000~0x211f_ffff`                    |
-| Flash          | `0x3000_0000~0x3fff_ffff`                    |
-| ChipLink MMIO  | `0x4000_0000~0x7fff_ffff`                    |
-| PSRAM          | `0x8000_0000~0x9fff_ffff`                    |
-| SDRAM          | `0xa000_0000~0xbfff_ffff`                    |
-| `ChipLink MEM` | `0xc000_0000~0xffff_ffff`                    |
-| Reserved       | 其他                                         |
+![image-20261225103129629](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261225103129629.jpg)
 
 
 
+#### Q：重新添加`DiffTest`
 
+> [!IMPORTANT]
+>
+> 我们新增了 `MROM` 和 `SRAM`, 接下来一段时间我们都会在 `MROM` 和 `SRAM` 上运行程序. 但目前 `NEMU` 并没有 `MROM` 和 `SRAM`, 如果我们在 `DiffTest` 的时候跳过 `MROM` 和 `SRAM` 和访问, 将会跳过所有指令的执行, 使得 `DiffTest` 将无法起到预期的作用.
+>
+> 为了重新添加 `DiffTest`, 你需要在 `NEMU` 中添加 `MROM` 和 `SRAM`, 并在 `NPC` 的仿真环境初始化 `DiffTest` 时, 将 `MROM` 中的内容同步到 `NEMU` 中, 然后检查在 `MROM` 中执行的每一条指令.
+>
+> 你可以按照你的想法修改 `NEMU` 的代码, 但我们还是建议你尽量不添加新的 `DiffTest API`, 框架代码提供的 `DiffTest API` 已经足够实现上述功能了.
 
-### 从一堆 Warning 里挖出 Error
+A：我把`mrom`和`sram`合成了一个`12KB`的数组，转化地址就在一个宿主机内数组 `pmem[ ]` 的内部转化，并没有添加新的`difftest`的`API`.
 
-`Verilator` 默认会把所有 warning 都打出来，把真正的 error 淹没。下面几招可以把 error 单独揪出来。
+`nemu`的宿主机数组 `pmem[ ]` 的布局：
 
-------
-
-###### 🎯 方法 1：把输出重定向到文件，再 `grep`（最直接）
-
-```bash
-make ARCH=riscv32e-npc run ALL=dummy > build.log 2>&1
-# 然后 只看错误
-grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
+```tex
+pmem (0x0000 ~ 0x3000, 4KB + 8KB = 12KB)
+┌─────────────────────────┐ 0x0    -> 0x20000000
+│                         │ 
+│        MROM(4KB)        │← MROM
+│                         │
+├─────────────────────────┤ 0x1000 -> 0x20000004
+│                         │ 0x1001 -> 0x0f000000
+│                         │  
+│                         │
+│        SRAM(8KB)        │← SRAM
+│                         │
+│                         │
+│                         │
+└─────────────────────────┘ 0x2000 -> 0x0f002000
 ```
 
-###### 写法 B：一边跑一边过滤，只显示错误
+1）在设置中，把 `nemu` 的基地址改为 `0x20000000`，模拟`MROM`。
 
-```bash
-make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
-```
+2）修改 `ISA`<===> 电路地址 相互转化的逻辑。
 
+修改相关文件`paddr.c`以及`paddr.h`的内容：
 
+在`guest_to_host(...)`，地址转化：`nemu` -> 宿主机，根据`ISA`地址来划分`MROM`和`SRAM`，
 
+- 加载`IMG`时，`ISA`在 [`MROM_BASE`, `MROM_TOP`] 选择载入到宿主机数组`pmem[]`的前`4KB`.
+- 遇到`ISA`在 [`SRAM_BASE`, `SRAM_TOP`] 选择载入到宿主机数组`pmem[]`的 后`8KB`.
 
+在`host_to_guest(...)`，地址转化：宿主机 -> `nemu` ，根据`pmem[ ]`地址来划分`MROM`和`SRAM`，
 
-#### 关于第一条指令执行2遍的bug复盘
+- 在前`4KB`，则为`MROM`.
+- 在后`8KB`，则为`SRAM`.
 
-bug出现背景：
+3）修改溢出判断函数`in_pmem(addr)`
 
-- `AXI4`总线；必答题Q：`ysyxsoc`测试串口，构建新的AM环境；
-- 实现总线握手：主设备模块有4个状态：IDLE，DELAY，R_WAIT，W_WAIT；
-- 总线桥`Xbar`有三个状态：IDLE，`X_RUN_IFU` ，`X_RUN_LSU`；
+此时的`addr`只能是`ISA`地址，因为是指令调用 `paddr_read(…)`  —–> `in_pmem(addr)` 
 
-
-
-##### 1）复位reset
-
-**bug-1：如果是`reset(2)`,那么复位的时刻不恰当，导致指令重复执行**
-
-<img src="https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023182730957.jpg" alt="image-20261023182730957" style="zoom:150%;" />
-
-```C++
-reset(int n); // 复位
-cycle(int n); // 复位后恢复
-```
-
-复位位置：在`int main(…) `内部，在开始运行第一条指令之前；
-
-结论：`AXI4` 总线状态机复位需要多拍，所以 n 至少为 10,甚至可以更高。
-
-![image-20261023183907083](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023183907083.jpg)
+只要`addr` 的范围在 `MROM` 和 `SRAM`之间，那么就没有溢出。
 
 
 
-##### 2）Valid的拉高和恢复
+**检测访存指令**
 
-**bug-2：`IFU`和`LSU`模块在执行同一条指令期间内多次拉高`Valid`.**
-
-![image-20261023185216079](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023185216079.jpg)
-
-出现这个bug的主要原因是实现总线时，我对于`AXI4-Lite`总线规定的一个误区。
-
-避免死锁和活锁的两条核心准则：
-
-1. **`VALID` 不依赖于 `READY`**（避免死锁）；
-2. **`VALID` 一旦有效，必须保持到握手成功**（避免活锁）。
-
-![123](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/123.jpg)
-
-综上我就认为`arValid`一旦拉高，必须等到 R 通道完成时才能恢复为0，但是其实在`arReady`拉高后，就相当于 AR 事务握手成功，此时`arValid`就可以恢复为0；`awValid` 和 `wValid` 同理，只是两者需要注意先后顺序。
-
-下面是`LSU`在`IDLE`状态的伪代码，仅供参考：
-
-```verilog
-IDLE: begin
-    // AW
-    if (!lsu_awValid) begin
-        if (addr_able) $fatal(...);
-        lsu_awValid <= 1;
-        ...
-    end else if (lsu_awReady) // 握手成功
-        lsu_awValid <= 0;
-    ...
-end
-```
+利用的是单独对比`addr`，`rdata`和`wdata`，并没有从soc中取值，而是依靠指令上下来验证是否成功存入`soc`。
 
 
 
-##### 3）bug-3：第一条指令被执行2次
+**Bug**：我需要在`npc`执行完一条指令`sw`或者`load`后对比内存，使用`DPIC`来取出`mem_addr`, 但是这个值是动态的，`LSU`和`SOC`握手完成后，再返回执行`difftest`，`mem_addr`此时就会变成0,只有中间值才是正确的`mem_addr`, 我要如何取得正确的`mem_addr`呢？
 
-若是` IR <= io_master_rdata;` ，
+Answer：我是在握手成功时，就把所有的 `req_addr` , `req_rdata`等都变为0，所以最后对比的都是`0`。修改：不在握手成功时都改为零，而是等下一条访存指令覆盖相关的 `req_`，反正非访存指令也不使用 `req_`，故不产生影响。
+
+
+
+####  Q：让`NPC`抛出`Access Fault`异常
+
+> [!NOTE] 
+>
+> 尽管这不是必须的, 我们建议你在`NPC`中添加`Access Fault`的实现. 在系统运行发生意外导致访问了未分配的地址空间, 或者设备返回错误时, `ysyxSoC`可以通过`AXI`的`resp`信号传递相关的错误信息. 即使程序未启动`CTE`, 也可以让`NPC`在发生这些事件时跳转到地址`0`, 让你感觉到程序运行不正常. 相比于放过这些错误事件让`NPC`继续运行, 这也许能帮助你节省大量的调试时间.
+
+A：
+
+##### `AXI4` 中的`Resp`
+
+`Resp`有四个值，这四个值同时出现在读响应通道 **`rResp[1:0]`** 和写响应通道 **`bResp[1:0]`** 中。
+
+| 编码 |     名称     |                        含义                        |
+| :--: | :----------: | :------------------------------------------------: |
+| `00` |  **`OKAY`**  |   正常访问成功；**在独占访问失败时也返回 OKAY**    |
+| `01` | **`EXOKAY`** |       独占访问成功（Exclusive Access OKAY）        |
+| `10` | **`SLVERR`** | 从设备错误：请求到达了从设备，但从设备无法正确完成 |
+| `11` | **`DECERR`** |   解码错误：互联/仲裁器找不到该地址对应的从设备    |
+
+`AXI4` 与 `AXI4-Lite` 的区别：**`AXI4-Lite` 不支持 `EXOKAY` 响应**。
+
+在`Xbar.v`总线桥中添加了，对于收到`soc`的`resp`四个值，作出的不同的处理：
 
 ```verilog
 X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
-    // IFU 读事务完成（R 通道握手）
-    if (ifu_rValid && ifu_rReady) begin
-        if (ifu_rResp == 2'b00) begin
-            IR <= io_master_rdata; // IR需要等一个时钟周期才有效
-            xbar_state <= X_IDLE;
-        end 
-    end
-```
-
-那么，IR就会被延迟一次，执行2遍第一条指令：
-
-![image-20261023193422518](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20261023193422518.jpg)
-
-修改：`io_master_rdata` 直接传给 `IDU`模块 进行译码。
-
-
-
-##### 4）其他设计
-
-`ifu_addr` 和 `pc` 赋值：`ifu_addr` 是 `reg` 还是 组合逻辑，都不影响；
-
-`Simple_pc_wen` 必须在当前指令执行期间拉高，拉高代表当前指令执行将在下一个时钟周期结束后稳定；
-
-
-
-# 整个程序的 PC 从`MROM_BASE-4` 开始
-
-`top`模块
-
-- reset时 `pc <= MROM_BASE-4`；
-
-`IFU`模块
-
-- 修改判断`pc_able`的合法范围；
-
-- `ifu_exe`在`MROM_BASE - 4` 时为 1；
-
-`Xbar`模块
-
-- `MROM_BASE - 4`时返回 IR 为1；
-
-`IDU`模块
-
--  IR 为1时 ，`sel == 32’hffff_ffff`；不要用op，避免错误
-
-`EXU`模块
-
-- 特殊处理 `sel == 32’hffff_ffff`时的 `snpc`，因为此时指令无法正常译码。
-
-
-
-  B2-构建新的AM环境
-
-​    
-
-​    继续解决第一条指令被执行2遍的问题
-
-​    因为不能删除IR寄存器，可能影响后面的功能！！
-
-​    所以前面改过的需要重新改，发现2个问题：
-
-​    
-
-​    1）经过测试，不管何时给 IR寄存器 赋值，第一条被赋值给 IR 寄存器的指令都会被执行2遍，因为时序的延迟因素，所以整个程序从 PC = MROM - 4 开始执行，比较合理；
-
-​    
-
-​    2）由于 soc 无法识别 MROM 地址范围以外的addr，故无法正确返回 io_master_ 的相关信号，所以需要特殊处理 MROM - 4 时的地址；
-
-​    
-
-由上述两点，以及助教的提示，得出一个新的解决思路：
-
-整个程序的 PC 从MROM_BASE-4 开始
-
-top模块：reset时， pc <= MROM_BASE-4；
-
-IFU模块：修改判断pc_able的合法范围；ifu_exe在MROM_BASE - 4 时为 1；
-
-Xbar模块：MROM_BASE - 4时返回 IR 为1；
-
-IDU模块：IR 为1时 ，sel == 32’hffff_ffff，不要用op，避免错误；
-
-EXU模块：特殊处理 sel == 32’hffff_ffff时的 snpc，因为此时指令无法正常译码。
-
-还没测试，过几天试试！
-
-
-
-![image-20261122113414334](/home/Yang/.config/Typora/typora-user-images/image-20261122113414334.png)
-
-<img src="/home/Yang/.config/Typora/typora-user-images/image-20261122113329620.png" alt="image-20261122113329620"  />
-
-
-
-![image-20261122150820988](/home/Yang/.config/Typora/typora-user-images/image-20261122150820988.png)
-
-
-
-在pc变化上遇到了问题，
-top.v 中：
-always @(posedge clock) begin
-    if (reset) pc <= MROM_BASE;
-    else if (SimpleBus_pc_wen) begin 
-      pc <= snpc; 
-    end
-  end
-
-在IFU.v
-assign ifu_arAddr = pc;  // 锁存 pc
-
-
-在EXU.v
- wire jump_en;
-  assign jump_en = (sel == 32'h9 && (Reg[rs1] != Reg[rs2])) ? 1 :  //bne指令
-      (sel == 32'hd && (Reg[rs1] == Reg[rs2])) ? 1 :  //beq指令
-      (sel == 32'hf && ($unsigned(
-          Reg[rs1]
-      ) >= $unsigned(
-          Reg[rs2]
-      ))) ? 1 :  //bgeu指令
-      (sel == 32'he && (Reg[rs1] >= Reg[rs2])) ? 1 :  //bge指令
-      (sel == 32'h10 && (Reg[rs1] < Reg[rs2])) ? 1 :  //blt
-      (sel == 32'h11 && ($unsigned(
-          Reg[rs1]
-      )) < ($unsigned(
-          Reg[rs2]
-      ))) ? 1 :  //bltu
-      0;
-
-  assign dnpc = (sel == 32'h1) ? (Reg[rs1] + imm) :  //jalr指令
-      (sel == 32'hb) ? inst_pc + imm :  //jal
-      ((sel==32'h9 || sel==32'hd || sel==32'he || sel==32'hf || 
-  sel==32'h10|| sel==32'h11) && jump_en == 1)  ? inst_pc + imm :  //bne指令：把要跳转的距离传出去
-      (sel == 32'h2f) ? csr_read(
-          12'h305
-      ) :  //ecall指令: dnpc = mtvec
-      (sel == 32'h30) ? csr_read(
-          12'h341
-      ) :  //mret指令 : dnpc = mepc
-      inst_pc + 32'h4;
-
-  // //下一条要执行的指令snpc
-  assign snpc = 
-(sel==32'h1 || sel==32'h9 || sel==32'hb || sel==32'hd   || 
- sel==32'he || sel==32'hf || sel==32'h10 || sel==32'h11 ||
- sel==32'h2f|| sel==32'h30 ) ? dnpc & 32'hfffffffc : 
-inst_pc + 4;
-
-在Xbar.v
-always @(posedge clock) begin
-    if (reset) begin
-      xbar_state    <= X_IDLE;
-      lsu_serve_num <= 1'b0;
-      Xbar_slave    <= NULL;
-      IR <= 0;
-      SimpleBus_reg_wen <= 0;
-      inst_pc <= MROM_BASE;
-
-    end else begin
-      case (xbar_state)
-    
-        X_IDLE: begin
-          SimpleBus_reg_wen <= 0; 
-          if (grant_lsu) begin
-            lsu_serve_num <= 1'b1;  // 标记这一轮已经给了 LSU
-            Xbar_slave   <= (select_mrom) ? MROM : 
-                            (select_sram) ? SRAM : 
-                            (select_device) ? DEVICE : 
-                            (select_clint)? CLINT : 
-                            NULL;
-            xbar_state <= X_LSU_RUN;
-    
-          end else if (grant_ifu) begin
-            xbar_state    <= X_IFU_RUN;
-            lsu_serve_num <= 1'b0;   // IFU 被服务，清除标记
-            Xbar_slave    <= MROM;
-            $display("grant_ifu Here");
-          end
-    
-        end
-    
-        X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
           // IFU 读事务完成（R 通道握手）
           if (ifu_rValid && ifu_rReady) begin
             if (ifu_rResp == 2'b00) begin
-              IR <= io_master_rdata;
-              SimpleBus_reg_wen <= 1;
-              inst_pc <= ifu_arAddr; 
-              xbar_state <= X_IDLE;
-              $strobe("X_IFU_RUN 完成 Here!");
-              $strobe("inst_pc = %h",inst_pc);
-            end
+             ...
+            end else if (ifu_rResp == 2'b10) begin
+              $fatal(1, "[AXI4 slverr] 从设备无法正确完成 time=%0t", $time);
+            end else if (ifu_rResp == 2'b11) begin
+              $fatal(1, "[AXI4 decerr] 找不到对应的从设备 time=%0t", $time);
+            end else if (ifu_rResp == 2'b10) begin
+              $fatal(1, "[AXI4 exokey] 独占访问成功 time=%0t", $time);
+              end
           end
         end
+```
 
-现在只能执行完第一条指令，第二条指令不进行取值，为什么？哪里有问题
 
-![image-20261122223548475](/home/Yang/.config/Typora/typora-user-images/image-20261122223548475.png)
+
+### 内存访问测试
+
+#### Q：通过`mem-test`测试内存访问
+
+> [!IMPORTANT]
+>
+> 在`am-kernels`中编写一个新的程序`mem-test`, 完成上述内存测试功能. 如果检查数据时发现不一致, 就通过`halt()`结束`mem-test`的运行.
+>
+> 一些提示:
+>
+> 1. 目前程序的全局变量分配在`MROM`中, 因此你的程序不能包含对全局变量的写入操作
+> 2. `printf()`的代码较复杂, 调用`printf()`可能会使程序大小超过`MROM`空间, 而且其中还包含不少访存操作, 甚至有可能包含对全局变量的写入, 因此目前我们不推荐通过`printf()`打印信息, 不过`DiffTest`, `trace`和波形应该足够帮助你排除bug
+> 3. 为了避免编译优化带来的影响, 你需要想办法确认程序在运行过程中确实执行了预期的访存操作
+
+A：
+
+按字节编制：往每个内存单元中 存入 每个内存单元的首地址 & `0xff`；
+
+按`16bit`编址：往每个内存单元中 存入 每个内存单元的首地址 & `0xffff`；
+
+按`32bit`编址：往每个内存单元中 存入 每个内存单元的首地址 & `0xffffffff`；
+
+按`64bit`编址：往每个内存单元中 存入 每个内存单元的首地址 & `0xffffffffffffffff`；
+
+根据讲义，以8字节为例：
+
+> 测试分两步, 第一步是依次向各个内存区间写入相应数据, 第二步是依次从各个内存区间中读出数据, 并检查是否与之前写入的数据一致. 可分别通过8位, 16位, 32位, 64位的写入方式重复上述过程.
+
+第一步是依次向各个内存区间写入相应数据：
+
+```C
+*(volatile uint8_t *)a = (uint8_t)(a & 0xff);
+```
+
+第二步是依次从各个内存区间中读出数据
+
+```C
+(uint8_t) b = *(volatile uint8_t *)a;
+```
+
+检查是否与之前写入的数据一致
+
+```C
+check(b == (a & 0xff));
+```
+
+对C语言语法稍作总结：
+
+`volatile` 避免被优化，确保每次取值都是生成 store/load 指令来完成的，而不是从寄存器里面取出来的；
+
+```C
+volatile uint8_t a = (uint8_t)(a & 0xff);
+```
+
+`uintptr_t`，无符号数类型，能把指针无损变为整数，再变回指针：
+
+```C
+uintptr_t start = (uintptr_t)heap.start;
+```
+
+a先变一个字节内存单元的指针`(uint8_t *)`，再变通过`*`指向该地址的内存单元：
+
+```C
+*(volatile uint8_t *)a
+```
+
+
+
+##### 智能的链接过程
+
+> [!NOTE]
+>
+> 你已经在`klib`中实现了`printf()`, 但如果没有在`mem-test`中调用`printf()`, 链接后的可执行文件确实不包含`printf()`的代码. 这种智能的链接方式能够在存储器空间有限的情况下避免生成不必要的代码,
+>
+> 你知道目前的链接流程中有哪些相关的步骤或选项来实现上述功能吗?
+
+###### 机制一：静态库 `.a` + 按需抽取
+
+机制 1 只能做到“没引用的 `.o` 不抽”，**做不到“抽出来的 `.o` 里没用的函数再删掉”**。
+
+GNU `ld` 对 **归档文件**`.a` 的规则是：
+
+> 只从归档里抽取“被当前未解析符号引用到”的成员 `.o`，其余成员根本不参与链接。
+
+
+
+###### 机制二：`-ffunction-sections` + `--gc-sections`
+
+```shell
+CFLAGS  += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+```
+
+在`ysyx`中有使用这种机制：
+
+```shell
+Yang@yyl-Ubuntu:~/ysyx/ysyx-workbench$ grep -rn -e "--gc-sections" \
+  ~/ysyx/ysyx-workbench/abstract-machine/Makefile \
+  ~/ysyx/ysyx-workbench/abstract-machine/scripts/
+/home/Yang/ysyx/ysyx-workbench/abstract-machine/scripts/spike.mk:14:LDFLAGS   += --gc-sections -e _start
+/home/Yang/ysyx/ysyx-workbench/abstract-machine/scripts/platform/nemu.mk:14:LDFLAGS   += --gc-sections -e _start
+/home/Yang/ysyx/ysyx-workbench/abstract-machine/scripts/platform/npc.mk:18:LDFLAGS   += --gc-sections -e _start
+/home/Yang/ysyx/ysyx-workbench/abstract-machine/scripts/platform/soc.mk:17:LDFLAGS   += --gc-sections -e _start
+/home/Yang/ysyx/ysyx-workbench/abstract-machine/scripts/platform/logisim.mk:9:LDFLAGS   += --gc-sections -e _start
+```
+
+
+
+###### 具体实例
+
+机制一：
+
+- `mem_test.c` 如果调用了 `puts`，就会把 `stdio.o` 抽出来，其余的`.o`不抽取；
+- `printf` 即使没调用，也**跟着 `stdio.o` 一起被链进去了**；
+- `printf` 带格式解析、`vsnprintf` 等，可能几 KB，`MROM` 只有 `4K`，很容易 overflow。
+
+机制二：
+
+-  `stdio.o` 被抽出来后，`printf` 的 section 若没被可达性分析碰到，就被删掉，只留 `puts`.
+
+
+
+同时，通过硬件层面也可以测试内存的好坏。
+
+
+
+### 支持全局变量的写入操作
+
