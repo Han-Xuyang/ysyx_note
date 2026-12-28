@@ -4,7 +4,7 @@
 
 ### 1.RTFM(1)
 
-![image-20260118112954939](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118112954939.png)
+![image-20260118112954939](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118112954939.png)
 
 答：
 
@@ -20,16 +20,19 @@
 
 6.add指令应该是R-Type，因为需要三个寄存器，
 
-![image-20260118115456575](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118115456575.png)
+![image-20260118115456575](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118115456575.png)
 
 7.RV32E 是 RV32I 的简化版，具体来说，它们唯一的变化是将整数寄存器的数量减少到 16个。
 
 ### 2.RTFM(2)
 
-![image-20260118120556553](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118120556553.png)
+![image-20260118120556553](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118120556553.png)
 
 addi指令是I型指令，指令编码如下，
-![image-20260118121155717](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118121155717.pnghttps://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119122816098.png)
+
+![image-20260118121123829](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118121123829.png)
+
+![image-20260118121155717](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118121155717.png)
 
 具体功能是：
 
@@ -37,19 +40,19 @@ ADDI 指令对寄存器 rs1 的值与符号扩展的 12 位立即数进行加法
 
 ### 3.RTFM(3)
 
-![image-20260118121922580](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118121922580.png)
+![image-20260118121922580](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118121922580.png)
 
-![image-20260118164222707](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118164222707.png)
+![image-20260118164222707](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118164222707.png)
 
 ### 4.RTFM(4)
 
-![image-20260118123415727](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118123415727.png)
+![image-20260118123415727](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118123415727.png)
 
 jalr指令是I型指令，指令编码如下，
 
-![image-20260118121123829](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118121123829.png)
+![image-20260118121123829](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118121123829.png)
 
-![image-20260118123333574](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118123333574.png)
+![image-20260118123333574](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118123333574.png)
 
 具体功能是：
 
@@ -61,11 +64,11 @@ jalr指令是I型指令，指令编码如下，
 
 ### 5~7. 实现8条指令的minirv处理器
 
-![image-20260118171211397](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118171211397.png)
+![image-20260118171211397](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118171211397.png)
 
-![image-20260118220238448](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118220238448.png)
+![image-20260118220238448](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118220238448.png)
 
-![image-20260123210736576](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260123210736576.png)
+![image-20260123210736576](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260123210736576.png)
 
 设计还是分为：取指，译码，执行
 
@@ -73,15 +76,19 @@ jalr指令是I型指令，指令编码如下，
 
 核心：最重要的是搞清楚8条指令的含义，以及各个寄存器的如何生成数据和地址。
 
+指令类型：
+
+![image-20260413150026553](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260413150026553.png)
+
 ##### 1）addi指令——sel=0
 
-对寄存器 rs1 的值与符号扩展的 12 位立即数进行加法运算作为wdata，结果存入rd中。算术溢出被忽略，结果仅保留低 XLEN 位。
+对寄存器 rs1 的值与符号扩展的 12 位立即数进行加法运算作为wdata，结果存入rd中。算术溢出被忽略，结果仅保留低 XLEN 位，I型指令。
 
 ```
 addi    rd, rs1, imm
 ```
 
-![image-20260118121155717](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118121155717.png)
+![image-20260118121155717](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118121155717.png)
 
 ###### 译码操作：
 
@@ -91,14 +98,15 @@ rd 作为 waddr，存入rd寄存器
 
 ##### 2）add指令——sel=3
 
-对寄存器 rs1 的值与寄存器rs2的值进行加法运算作为wdata，结果存入rd中。算术溢出被忽略，结果仅保留低 XLEN 位。
+对寄存器 rs1 的值与寄存器rs2的值进行加法运算作为wdata，结果存入rd中。算术溢出被忽略，结果仅保留低 XLEN 位，R型指令
 
 ```
 add    rd, rs1, rs2
 ```
 
-![image-20260119122816098](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119122816098.png)
-![image-20260119095129300](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119095129300.png)
+![image-20260119122816098](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119122816098.png)
+
+![image-20260119095129300](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119095129300.png)
 
 ###### 译码操作：
 
@@ -110,18 +118,18 @@ rd 作为 waddr，存入rd寄存器
 
 以上访存指令均遵循：有效地址由寄存器 rs1 与经过符号扩展的 12 位偏移量相加得到。加载指令从内存读取值并存入寄存器 rd；存储指令则将寄存器 rs2 的值写入内存。
 
-![image-20260119163747841](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119163747841.png)
+![image-20260119163747841](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119163747841.png)
 
 ###### lw指令——sel=4
 
-将一个 32 位的值从内存加载到寄存器 rd 中。
+将一个 32 位的值从内存加载到寄存器 rd 中，I型指令。
 
 ```
 lw    rd, rs1, imm
 lw    rd, imm(rs1)
 ```
 
-![image-20260118181932966](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118181932966.png)
+![image-20260118181932966](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118181932966.png)
 
 译码操作：
 
@@ -135,14 +143,14 @@ rd 作为 waddr，再存入rd寄存器。
 
 ###### lbu指令——sel=6
 
-基本和lw指令一样，不同的是32位变为8位，并且是无符号数进行零扩展，将一个 8 位的值从内存加载到寄存器 rd 中。
+基本和lw指令一样，不同的是32位变为8位，并且是无符号数进行零扩展，将一个 8 位的值从内存加载到寄存器 rd 中，I型指令。
 
 ```
 lbu    rd, rs1, imm
 lbu    rd, imm(rs1)  
 ```
 
-![image-20260119100514741](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119100514741.png)
+![image-20260119100514741](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119100514741.png)
 
 译码操作：
 
@@ -158,16 +166,16 @@ rd作为 waddr，再存入rd寄存器。
 
 eg：读取地址为rs1+1，根据地址的末2bit，假设是3，则取出最高位的字节，假设该字节是0x56(零扩展后为0x00000056)，再存入rd。
 
-###### sw指令——sel=5 
+###### sw指令——sel=5
 
 从寄存器 rs2 的低位中取出 32位数据存入内存——从寄存器rs2中取32位data→再计算内存地址，即imm+rs1→存入内存。
 
 ```
-sw     rd, rs1, imm
-sw     rd, imm(rs1)  
+sw     rs2, rs1, imm
+sw     rs2, imm(rs1)  
 ```
 
-![image-20260119100737758](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119100737758.png)
+![image-20260119100737758](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119100737758.png)
 
 译码操作：
 
@@ -184,7 +192,7 @@ sb     rd, rs1, imm
 sb     rd, imm(rs1)  
 ```
 
-![image-20260119100922151](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119100922151.png)
+![image-20260119100922151](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119100922151.png)
 
 译码操作：
 
@@ -196,14 +204,14 @@ sb     rd, imm(rs1)
 
 ##### 4）jalr指令——sel=1
 
-目标地址由寄存器 rs1与符号扩展的 12 位 I 型立即数相加得到，并将计算结果的最低有效位清零。跳转指令后续指令的地址（pc+4）被写入寄存器 rd。如果不需要保存返回地址，可以使用寄存器 x0 作为目标寄存器。
+目标地址由寄存器 rs1与<u>符号扩展</u>的 12 位 I 型立即数相加得到，并将计算结果的最低有效位清零。跳转指令后续指令的地址（pc+4）被写入寄存器 rd。如果不需要保存返回地址，可以使用寄存器 x0 作为目标寄存器。
 
 ```
 jalr	rd,rs1,imm
 jalr	rd,imm(rs1)
 ```
 
-![image-20260118123333574](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118123333574.png)
+![image-20260118123333574](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118123333574.png)
 
 ###### 译码操作：
 
@@ -211,7 +219,7 @@ jalr	rd,imm(rs1)
 
 再把jalr指令的下一条指令地址存入寄存器rd中（具体方式搜索目录“PC不匹配的延伸问题：jalr指令如何实现保存下一条PC？”）。
 
-##### 5）lui指令——sel=2 
+##### 5）lui指令——sel=2
 
 lui（Load Upper Immediate）用于构造 32 位常数，采用 U 型格式。LUI 将 32 位 U-立即数 载入目标寄存器 rd，并在最低 12 位补0。无论正数，还是负数。
 
@@ -219,7 +227,7 @@ lui（Load Upper Immediate）用于构造 32 位常数，采用 U 型格式。LU
 lui	rd,imm
 ```
 
-![image-20260119095332967](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260119095332967.png)
+![image-20260119095332967](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260119095332967.png)
 
 ###### 译码操作：
 
@@ -304,7 +312,7 @@ sb指令的实现：内存读进去是只能数据是4字节的，所以必须�
 
 ## 运行成功结算画面！
 
-![image-20260124150515832](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260124150515832.png)
+![image-20260124150515832](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260124150515832.png)
 
 视频链接：【一生一芯F6_minirv处理器-运行打印logo-哔哩哔哩】 https://b23.tv/Oh6TFhl
 
@@ -315,5 +323,3 @@ sum和mem运行的结果是：在3000个左右时钟后会一直循环halt，并
 ​          通过Logisim_evolution设计处理器其实并不高效，而且很受限，比如不同的电路有不同的规格就会影响处理器的设计和功能实现，RISC-V32l规定PC=32bit，但是Logisim_evolution里面的ROM和RAM的addr最高只有20bit，同时需要考虑地址和PC层次转化的问题。还有我设计的电路里面有些比较繁琐，其实可以用更少的部件去实现，出于能跑就不去改的原则（以及懒得再改）我只修改了一部分子电路，但是有些地方其实可以更加优化。不过答疑会上助教们也说过，后面是拿代码设计处理器，可以暂时不考虑优化电路。
 
 ​          这次的电路设计经历让我感觉：嘿！设计处理器还挺好玩的。设计完找bug很痛苦，但是当点击Ctrl+k后看到logo一点点加载出来，那一刻的成就感是任何娱乐项目都无法替代的，经历了整整六天的设计，算是自己的第一个处理器问世了吧，后面就是代码的世界啦，加油！再接再厉！
-
-
