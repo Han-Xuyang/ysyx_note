@@ -1250,7 +1250,7 @@ while (1) { inst_cycle(); }
 >
 > 根据上文, 在sEMU中实现`out`指令, 并修改数列求和程序, 使得在计算出结果后通过`out`指令输出计算结果. 如果你的实现正确, 你应该能看到终端上显示`55`.
 
-![image-20260117094504609](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117094504609.png)
+![image-20260117094504609](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117094504609.png)
 
 ##### 设计out指令
 
@@ -1380,17 +1380,17 @@ A：
 
 查询手册我找到ebreak，如下：
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/39e8f6bda7b86c19f39b6866084eb29c.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/39e8f6bda7b86c19f39b6866084eb29c.png)
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/11.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/11.png)
 
 ###### bne指令——sel=9
 
 对于判断指令，我选择了bne，即不相等就跳转：
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/155c04ed547b1ddc323bacb34c8b61fa.png)
+![img](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/155c04ed547b1ddc323bacb34c8b61fa.jpg)
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/4d29a1dc6c68c5017e21c381bd48b373.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/4d29a1dc6c68c5017e21c381bd48b373.png)
 
 译码操作：
 
@@ -1876,7 +1876,7 @@ A：较为简单，改了一下test/video.c
 
 ###### 求渐进线的公式需要精度，不然0～15就无法正确计算
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/fac79eb94eb4e6ef3463e6d07c307fd9.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/fac79eb94eb4e6ef3463e6d07c307fd9.png)
 
 改为：
 
@@ -1888,7 +1888,7 @@ r_i = r0 + (int)((float)(r_goal - r0) * i / k);
 
 成功显示：
 
-![image-20260213120453240](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260213120453240.png)
+![image-20260213120453240](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260213120453240.png)
 
 #### Q：添加按键效果
 
@@ -2033,7 +2033,7 @@ while (io_read(AM_TIMER_UPTIME).us - t0.us < delay_time_c);  // 50ms
 
   运行结果：
 
-  ![image-20260215173455395](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260215173455395.png)
+  ![image-20260215173455395](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260215173455395.png)
 
   结果运行窗口是变小了，但是还是无法铺满整个窗口。
 
@@ -2043,7 +2043,7 @@ while (io_read(AM_TIMER_UPTIME).us - t0.us < delay_time_c);  // 50ms
 
   - 如果我设计的窗口（比如400✖300）大于AM配置窗口（400✖300）
 
-    这样就会产生不完整的图像，我猜是因为logo本来就是正方形，反而写在长方形肯定不行![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260215173843627.png)如果我设计的窗口（比如800✖800）大于AM配置窗口（400✖400)，结果就会显示黑屏，这个原因是因为我有段代码如下：
+    这样就会产生不完整的图像，我猜是因为logo本来就是正方形，反而写在长方形肯定不行![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260215173843627.png)如果我设计的窗口（比如800✖800）大于AM配置窗口（400✖400)，结果就会显示黑屏，这个原因是因为我有段代码如下：
 
     ```C
     // 分割屏幕
