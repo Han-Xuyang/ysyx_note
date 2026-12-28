@@ -1,7 +1,5 @@
 # E4_在Linux中学习C语言
 
-
-
 ## 练习1：启用编译器
 
 ### 写入.c文件
@@ -314,7 +312,7 @@ The size of an int: 4  #输出
 
   输出：数组的最大长度是5
 
-  ![image-20260204185401673](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260204185401673.png)
+  ![image-20260204185401673](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260204185401673.png)
 
 - 尝试上述操作的不同变式，也对`name`和`full_name`执行一遍。
 
