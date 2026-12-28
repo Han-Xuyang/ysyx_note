@@ -129,7 +129,7 @@ verilator --trace --cc --exe --build -j 0 -Wall sim_main_trace.cpp top.v
 gtkwave wave.vcd
 ```
 
-![image-20260214214317469](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260214214317469.png)
+![image-20260214214317469](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260214214317469.png)
 
 
 
@@ -187,7 +187,7 @@ source ~/.bashrc  # 需要运行一遍
 
 最后运行成功加载出来了
 
-![image-20260216114202713](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260216114202713.png)
+![image-20260216114202713](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260216114202713.png)
 
 
 
@@ -205,9 +205,9 @@ source ~/.bashrc  # 需要运行一遍
 
 Makefile的运行命令，加了git跟踪，`make run` 启动。
 
-![image-20260216173939079](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260216173939079.png)
+![image-20260216173939079](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260216173939079.png)
 
-![image-20260216174002062](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260216174002062.png)
+![image-20260216174002062](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260216174002062.png)
 
 
 
@@ -227,7 +227,7 @@ Makefile的运行命令，加了git跟踪，`make run` 启动。
 
 Makefile的运行命令，为了git跟踪，由`make run` 改为了 `make sim` 
 
-![image-20260216215810936](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260216215810936.png)
+![image-20260216215810936](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260216215810936.png)
 
 
 
@@ -277,11 +277,11 @@ Verilog语言用来从各个抽象层次来描述硬件的行为(包括系统级
 >
 > ```verilog
 > always @(posedge clk) begin
->   b  = a;
->   c <= b;
->   d  = c;
->   e <= d;
->   a  = e;
+> b  = a;
+> c <= b;
+> d  = c;
+> e <= d;
+> a  = e;
 > end
 > ```
 
@@ -304,7 +304,7 @@ a=e=5 #a 立刻被赋值
 
 截取讲义，4条规则：
 
-![image-20260217210259477](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260217210259477.png)
+![image-20260217210259477](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260217210259477.png)
 
 
 
@@ -332,13 +332,13 @@ Q：用事件模型分析Verilog代码的行为(2)
 >
 > ```verilog
 > always @(posedge clk or negedge rstn) begin
->   if (!rstn) a <= 1'b0;
->   else a <= b;
+> if (!rstn) a <= 1'b0;
+> else a <= b;
 > end
 > 
 > always @(posedge clk or negedge rstn) begin
->   if (!rstn) b <= 1'b1;
->   else b <= a;
+> if (!rstn) b <= 1'b1;
+> else b <= a;
 > end
 > ```
 
@@ -359,12 +359,12 @@ A：修改以后就不存在数据竞争了（所有模拟结果有冲突就叫�
 >
 > ```verilog
 > always @(posedge clk or negedge rstn) begin
->   if (!rstn) a = 1'b0;
->   else a = 1;
+> if (!rstn) a = 1'b0;
+> else a = 1;
 > end
 > 
 > always @(posedge clk) begin
->   $strobe("a = %d", a);
+> $strobe("a = %d", a);
 > end
 > ```
 
@@ -482,7 +482,7 @@ yosys> dump  # yosys将当前设计的RTLIL以文本形式输出到终端
 yosys> show  #安装dot工具后执行，可以看到结构图
 ```
 
-![image-20260218000118645](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218000118645.png)
+![image-20260218000118645](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218000118645.png)
 
 注意：文件默认保存在`~/.yosys_show.dot`, 后面多次执行会被覆盖，可以另存.
 
@@ -506,7 +506,7 @@ yosys> show
 
 结构图如下：
 
-![image-20260218001313862](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218001313862.png)
+![image-20260218001313862](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218001313862.png)
 
 可以看出，这一次的结构图把PROC部分细分成了三部分：2个`$mux`单元和1个`$dff`单元。
 
@@ -523,7 +523,7 @@ yosys> opt
 yosys> show
 ```
 
-![image-20260218002236750](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218002236750.png)
+![image-20260218002236750](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218002236750.png)
 
 合并了2个相同的单元`$mux`；对于D触发器的常量优化和时钟复位信号合并，把`dff`优化为了`$sdffe`；移除了重复的线`2'01`，移除了`count[1:0]`.
 
@@ -544,7 +544,7 @@ yosys> proc     #粗粒度
 yosys> techmap  #细粒度
 ```
 
-![image-20260218162854669](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218162854669.png)
+![image-20260218162854669](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218162854669.png)
 
 可以看出很多地方进行了更加细致的划分，并且将当前设计的单元替换成yosys内部的门级单元库中的单元实现。
 
@@ -558,7 +558,7 @@ Q：查看结构图(5)
 >
 > 通过`show`命令查看当前的结构图, 对比执行`dfflibmap`命令前后的不同.
 
-![image-20260218163857767](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218163857767.png)
+![image-20260218163857767](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218163857767.png)
 
 A：不同的是，门级单元`$_SDFFE_PP0P_`被替换成`DFF`和一些`$_MUX_`, 其中`DFF`就是标准单元库`cell.lib`中的标准单元. 
 
@@ -572,7 +572,7 @@ A：不同的是，门级单元`$_SDFFE_PP0P_`被替换成`DFF`和一些`$_MUX_`
 >
 > `abc`命名将会调用一个外部工具`ABC`来进行组合逻辑单元的工艺映射工作. 
 
-![image-20260218164328135](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218164328135.png)
+![image-20260218164328135](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218164328135.png)
 
 A：不同——所有门级单元都被替换成标准单元库`cell.lib`中的标准单元，并且通过`clean`命令清除无用的单元和连线, 得到最终的网表, 从而完成从RTL代码到网表的转换.
 
@@ -597,7 +597,7 @@ yosys> stat -liberty cell.lib  #输出所用标准单元的信息
 
 > 为了避免反复键入yosys的命令, `make syn`通过脚本驱动yosys进行综合, 具体可查阅`yosys-sta/scripts/yosys.tcl`. 如果你想进一步了解yosys的命令, 可以查阅yosys的官方手册, 或者在yosys的命令行中输入`help xxx`来查看`xxx`命令的相关信息.
 
-![image-20260218165715619](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260218165715619.png)
+![image-20260218165715619](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260218165715619.png)
 
 ### Verilog的RTL综合语义
 
@@ -619,12 +619,12 @@ yosys> stat -liberty cell.lib  #输出所用标准单元的信息
 >
 > ```verilog
 > always @(posedge clock) begin
->   a = 0;
->   a = 1;
+> a = 0;
+> a = 1;
 > end
 > 
 > always @(posedge clock)
->   b = a;
+> b = a;
 > ```
 
 A：第二个always块的执行时间：可能在第一个块执行之前、之间或之后执行。所以两个always块可以类比两个进程，是同时调用随即执行的。
@@ -676,18 +676,17 @@ endmodule
 > 尝试通过`yosys-sta`项目评估电路的性能, 并阅读静态时序分析的报告, 了解目标电路能运行的最大频率.
 >
 > 目前我们不要求你了解报告中的所有细节, 我们会在B阶段介绍更多STA的内容. 如果你现在对报告的细节感兴趣, 可以参考[这个教程](https://ieda.oscc.cc/tools/ieda-tools/ista.html), 或者在上网查询时序报告的阅读教程. 其他工具也可以生成时序报告, 虽然格式可能有所不同, 但其中的大部分概念是相通的.
->
 
 在`~/ics55_LLSC_H7C_typ_tt_1p2_25_nldm.lib`下评估：
 
 对流水灯counter.v进行分析，运行`make sta`，得到~/result/counter-500MHz/counter.rpt，打开搜索Freq可以定位最大帧率：
 
-![image-20260219175010591](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219175010591.png)
+![image-20260219175010591](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219175010591.png)
 
 ##### 如何找到最大帧率？
 
 1. 在报告里表格列出了所有路径的时序信息，其中最后一列就是 `Freq(MHz)`，表示帧率；
-2.  “Delay Type” 为 `max` 的路径，即建立时间检查，决定最高频率；
+2. “Delay Type” 为 `max` 的路径，即建立时间检查，决定最高频率；
 3. 在所有 `max` 路径中，找最小的 `Freq(MHz)` 值 即当前设计能达到的最大频率，因为受限于最慢的路径。
 
 所以，当前流水灯的最大帧率为5331.883 MHZ.
@@ -706,7 +705,7 @@ endmodule
 
 分析功耗需要使用iEDA里面的iPower工具，所以运行`make sta`，得到~/result/counter-500MHz/counter.pwr，如下：
 
-![image-20260219181418988](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219181418988.png)
+![image-20260219181418988](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219181418988.png)
 
 `Internal Power`是内部功耗. `Switch Power`是翻转功耗. `Leakage Power`是漏电功耗.
 
@@ -771,7 +770,7 @@ MMN0 Y B net6 VSS nm1p2_lvt_lp W=210n L=60n m=1
 
 故标准单元`NAND2X1H7L`的晶体管结构，如下：
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/6ded65ca11b7cd3604883f93f51cc0b7.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/6ded65ca11b7cd3604883f93f51cc0b7.png)
 
 经过测试，完全符合两输入与非门。
 
@@ -1025,11 +1024,11 @@ A：综合器如何处理 RTL 代码：
 
 在`~/ics55_LLSC_H7C_ss_rcworst_1p08_125_nldm.lib`下评估：
 
-![image-20260221212604863](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260221212604863.png)
+![image-20260221212604863](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260221212604863.png)
 
 在`~/ics55_LLSC_H7C_typ_tt_1p2_25_nldm.lib`下评估（之前评估使用的）：
 
-![image-20260219175010591](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219175010591.png)
+![image-20260219175010591](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219175010591.png)
 
 所以，原先分析流水灯的最大帧率为5331.883 MHZ，更换PVT角度后最大帧率为2927.563 MHZ.
 
@@ -1041,11 +1040,11 @@ A：综合器如何处理 RTL 代码：
 
 在`~/ics55_LLSC_H7C_ss_rcworst_1p08_125_nldm.lib`下评估：
 
-![image-20260221213534412](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260221213534412.png)
+![image-20260221213534412](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260221213534412.png)
 
 在`~/ics55_LLSC_H7C_typ_tt_1p2_25_nldm.lib`下评估（之前评估使用的）：
 
-![image-20260219181418988](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219181418988.png)
+![image-20260219181418988](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219181418988.png)
 
 `Internal Power`是内部功耗. `Switch Power`是翻转功耗. `Leakage Power`是漏电功耗.
 
@@ -1100,11 +1099,11 @@ A：通过百度定位阈值电压设置的位置，在`yosys-sta/pdk/ICsprout55
 
 1）在RVT（常规阈值，平衡性能与漏电）下，且经典情况`typ_tt_1p2_25`，此时最大帧率为455.395 MHZ：
 
-![image-20260223125617147](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260223125617147.png)
+![image-20260223125617147](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260223125617147.png)
 
 对比分析：在LVT（低阈值，高速高漏电）下，且也为经典情况`typ_tt_1p2_25`，
 
-![image-20260219175010591](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219175010591.png)
+![image-20260219175010591](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219175010591.png)
 
 LVT（低阈值，高速高漏电）要比RVT（常规阈值，平衡性能与漏电）的最大帧率大。
 
@@ -1112,9 +1111,9 @@ LVT（低阈值，高速高漏电）要比RVT（常规阈值，平衡性能与�
 
 2）在RVT（常规阈值，平衡性能与漏电）下，且经典情况`typ_tt_1p2_25`，此时电路功耗信息为 ：
 
-![image-20260223125655561](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260223125655561.png)
+![image-20260223125655561](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260223125655561.png)
 
-对比分析：在LVT（低阈值，高速高漏电）下，且也为经典情况`typ_tt_1p2_25`，![image-20260219181418988](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260219181418988.png)
+对比分析：在LVT（低阈值，高速高漏电）下，且也为经典情况`typ_tt_1p2_25`，![image-20260219181418988](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260219181418988.png)
 
 可以看出，LVT（低阈值，高速高漏电）的内部功耗和总功率   比   RVT（常规阈值，平衡性能与漏电）的内部功耗和总功率都大，LVT的漏电功率变大了，符合高速高漏电的特性。
 
@@ -1226,10 +1225,10 @@ A：
 >
 > ```verilog
 > module test(input clk, input rst, input in, output out);
->   wire t0, t1;
->   Reg r1(clk, rst, in, t0, 1'b1);
->   Reg r2(clk, rst, t0, t1, 1'b1);
->   Reg r3(clk, rst, t1, out, 1'b1);
+> wire t0, t1;
+> Reg r1(clk, rst, in, t0, 1'b1);
+> Reg r2(clk, rst, t0, t1, 1'b1);
+> Reg r3(clk, rst, t1, out, 1'b1);
 > endmodule
 > ```
 >
@@ -1277,7 +1276,7 @@ git log为  NVBoard_83encoder
 
 实验结果：
 
-![image-20260305220102226](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260305220102226.png)
+![image-20260305220102226](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260305220102226.png)
 
 
 
@@ -1321,7 +1320,7 @@ git log为  NVBoard_83encoder
 
 下面是加法，A=1,001  和   B=0,100
 
-![image-20260305224414699](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260305224414699.png)
+![image-20260305224414699](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260305224414699.png)
 
 
 
@@ -1354,7 +1353,7 @@ git log为  NVBoard_ALU
 
 ###### 设计的电路图：
 
-![image-20260225233858870](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260225233858870.png)
+![image-20260225233858870](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260225233858870.png)
 
 ##### 操作过程：
 
@@ -1368,7 +1367,7 @@ git log为  NVBoard_ALU
 
 git log为  NVBoard_Shifter
 
-![image-20260227214356179](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260227214356179.png)
+![image-20260227214356179](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260227214356179.png)
 
 #### 4)实验七 状态机及键盘输入
 
@@ -1385,7 +1384,7 @@ git log为  NVBoard_Shifter
 
 按下键码`a`，seg3-seg2显示ASCII为`61`；seg7-seg6显示按键次数，当前为4次；seg1-seg0显示键码为`1C`.
 
-![image-20260227220121455](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260227220121455.png)
+![image-20260227220121455](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260227220121455.png)
 
 已经提交到分支tracer-ysyx下的homework/example_kbd：
 
@@ -1429,11 +1428,11 @@ assign vga_data = vga_mem[addr];
 
 未改变地址读取方式前：
 
-![image-20260226171348159](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260226171348159.png)
+![image-20260226171348159](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260226171348159.png)
 
 改变地址读取方式后：
 
-![image-20260226171427618](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260226171427618.png)
+![image-20260226171427618](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260226171427618.png)
 
 已经提交到分支tracer-ysyx下的homework/example_vga：
 
@@ -1488,7 +1487,7 @@ pc_next <= pc +4'h1 ;      //错
 
 ###### 1）在终端测试，所监控变量的变化：
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/b28af18d77188395115c04f2640b44d8.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/b28af18d77188395115c04f2640b44d8.png)
 
 可以明显看到`sum`的变化，从`1+2+…+10`累加的结果变化.
 
@@ -1496,7 +1495,7 @@ pc_next <= pc +4'h1 ;      //错
 
 运行后，可以看到seg1-seg0显示当前PC，再按下SW0,即en端，就可以在seg4-seg2看到sum的十六进制的显示，LD0表示clk，LD1表示当前的PC是否需要跳转：
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/885eeb89760d7f68c5ad7894a4ead085.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/885eeb89760d7f68c5ad7894a4ead085.png)
 
 ##### 代码提交：
 
@@ -1562,11 +1561,11 @@ RTL_FILES ?= $(shell find $(PROJ_PATH)/example/sCPU_vsrc -name "*.v") #第二处
 
 根据`top.rpt`可以看出最大帧率为：1151.912 MHZ 
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/c1627aa742fa851098a6fb7cef257b2d.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/c1627aa742fa851098a6fb7cef257b2d.png)
 
 根据`top.pwr`可以看出，内部功耗为1.142e-3，占99.99%；  漏电功耗为8.455e-08 ，仅占不大0.01% ；总功耗为1.142e-03 W.
 
-![img](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/832cd0185a033e6e949a44f749b41f3b.png)
+![img](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/832cd0185a033e6e949a44f749b41f3b.png)
 
 由于并为要求作分析，所以就不分析了。
 
