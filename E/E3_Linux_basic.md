@@ -265,7 +265,7 @@ git reset --hard b87c         #绝对不要使用这个读档
 ###### b.给分支添加新文件
 
 ``` bash
-git -f add (文件名)file.c      #把当前文件存到暂存区
+git add (文件名)file.c         #把当前文件存到暂存区
 git reset HEAD minirv32       #清除刚刚提交该分支的文件
 git status                    #再次确认文件列表
 git commit                    #把暂存区所有文件提交到永久区，会进入vim进行编辑
@@ -284,6 +284,7 @@ git merge 11a4（要合并的分支名）     #合并11a4到master，但不删�
 ##### 3）自己的常用git指令
 
 ```bash
+git add 文件(夹)名  #把当前文件存到暂存区
 git restore --staged . #清除暂存区
 git rm --cached -f nemu/tools/capstone/repo  #删除暂存区的某个文件夹
 git ls-tree tracer-ysyx #查看分支tracer-ysyx的目录
@@ -760,7 +761,7 @@ home:~$ ls --color=always  #始终显示颜色
 home:~$ ls --color=never  #永不显示颜色
 ```
 
-![image-20260203123049428](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260203123049428.png)
+![image-20260203123049428](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260203123049428.png)
 
 ##### 3.Bash中的函数
 
