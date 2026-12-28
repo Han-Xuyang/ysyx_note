@@ -4,7 +4,7 @@
 
 ### 1.分析门电路（晶体管电路）
 
-![image-20260103143307119](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103143307119.png)
+![image-20260103143307119](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103143307119.jpg)
 
 
 
@@ -29,7 +29,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 ### 2.根据逻辑门画出晶体管结构
 
-![image-20260103145158646](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103145158646.png)
+![image-20260103145158646](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103145158646.jpg)
 
 #### 分析：
 
@@ -43,11 +43,11 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 或门如下图：且测试所有输入输出均符合或门
 
-![image-20260103153021658](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103153021658.png)
+![image-20260103153021658](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103153021658.jpg)
 
 ### 3.不同方式搭建<u>三输入与非门</u>
 
-![image-20260103154341808](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103154341808.png)
+![image-20260103154341808](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103154341808.jpg)
 
 对比门电路和晶体管搭建三输入与非门，所消耗的晶体管数量是否相同？（晶体管数量可等价于门电路的面积）
 
@@ -59,34 +59,33 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 延伸笔记：N输入与非门计算门电路的面积
 
-![image-20260103154911038](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103154911038.png)
+![image-20260103154911038](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103154911038.jpg)
 
 
 
 ### 4.搭建异或门
 
-![image-20260103155833417](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103155833417.png)
+![image-20260103155833417](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103155833417.jpg)
 
 逻辑门组成的门电路如下，预计转化成晶体管结构应该需要2×2+~~8×2~~+6＝~~26~~个晶体管，改为2×2+6×2+6＝22个晶体管
 
 我的误区改正：根据门电路的搭建晶体管的设计，门电路面积＝晶体管数量（不考虑对等原则）。
 
-![image-20260103155918583](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103155918583.png)
+![image-20260103155918583](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103155918583.jpg)
 
 #### 延伸知识点：分析异或门全定制电路
 
-> ⚠️ 本地图片，需手动上传后替换：`image-20260103161353829.png`
-> 上传后可用：`https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103161353829.png`
-
-![image-20260103161353829](⚠️需手动补传:image-20260103161353829.png)
+![image-20260103161353829](C:\Users\Lenovo\AppData\Roaming\Typora\typora-user-images\image-20260103161353829.png)
 
 1.晶体管结构的非门必须是上面是VCC，下面是0，才能实现非门的功能；
 
 2.传输门的话必须上下反着，且下面是1才能导通。
 
+
+
 ### 5.设计同或门
 
-![image-20260103161537744](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103161537744.png)
+![image-20260103161537744](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103161537744.jpg)
 
 ##### 构建思路
 
@@ -96,11 +95,11 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 门电路如下图：
 
-![image-20260103170614729](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103170614729.png)
+![image-20260103170614729](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103170614729.jpg)
 
 晶体管如下，但不优：
 
-![image-20260103171314960](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260103171314960.png)
+![image-20260103171314960](https://cdn.jsdelivr.net/gh/Xuyang-Han/Piclist_imags@main/ysyx_imags/image-20260103171314960.jpg)
 
 ### 小结
 
@@ -340,10 +339,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 2.搭建4-2优先编码器
 
-> ⚠️ 本地图片，需手动上传后替换：`image-20260107175844487.png`
-> 上传后可用：`https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260107175844487.png`
-
-![image-20260107175844487](⚠️需手动补传:image-20260107175844487.png)
+![image-20260107175844487](C:/Users/Lenovo/AppData/Roaming/Typora/typora-user-images/image-20260107175844487.png)
 
 ![image-20260107175337899](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260107175337899.png)
 
