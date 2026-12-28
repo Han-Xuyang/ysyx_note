@@ -4,7 +4,7 @@
 
 ### 1.模拟执行汇编程序
 
-![image-20260114170256222](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114170256222.png)
+![image-20260114170256222](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114170256222.png)
 
 ```
 PC r0 r1 r2 r3
@@ -36,7 +36,7 @@ PC r0 r1 r2 r3
 
 ### 2.计算10以内的奇数之和
 
-![image-20260114170430804](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114170430804.png)
+![image-20260114170430804](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114170430804.png)
 
 ```
 0: li r0, 9   # 这里是十进制的9
@@ -55,15 +55,15 @@ PC r0 r1 r2 r3
 
 ![image-20260115114006972](C:/Users/Lenovo/AppData/Roaming/Typora/typora-user-images/image-20260115114006972.png)
 
-![image-20260115114120818](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115114120818.png)
+![image-20260115114120818](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115114120818.png)
 
 
 
 ### 4.继续执行C程序
 
-![image-20260115114156610](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115114156610.png)
+![image-20260115114156610](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115114156610.png)
 
-![image-20260115113930457](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115113930457.png)
+![image-20260115113930457](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115113930457.png)
 
 最后i=11，sum=55，跳出循环，执行return 0结束，不会进入死循环。
 
@@ -71,7 +71,7 @@ PC r0 r1 r2 r3
 
 ### 5.从状态机视角理解数列求和电路的工作过程
 
-![image-20260115115908134](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115115908134.png)
+![image-20260115115908134](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115115908134.png)
 
 设4bit计数器为A存储i，8位寄存器存储sum.
 
@@ -88,15 +88,15 @@ PC r0 r1 r2 r3
 (10, 55)   #sum=sum+i=45+10=55
 ```
 
-![image-20260115123137791](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115123137791.png)
+![image-20260115123137791](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115123137791.png)
 
 
 
 ### 6.结合数列求和的例子理解编译器的工作
 
-![image-20260115145829671](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115145829671.png)
+![image-20260115145829671](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115145829671.png)
 
-![image-20260115130904786](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115130904786.png)
+![image-20260115130904786](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115130904786.png)
 
 汇编语言里的寄存器和主存，相当于是C语言里的变量，也是ISA里的时序逻辑电路——C语言设int sum=0和int i=1，对应指令序列中利用li指令对寄存器R0，R1，R2，R3进行赋值；
 
@@ -114,9 +114,9 @@ PC r0 r1 r2 r3
 
 ### 7.在Compiler Explorer中理解编译器的工作
 
-![image-20260115130917030](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115130917030.png)
+![image-20260115130917030](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115130917030.png)
 
-![image-20260115152054755](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115152054755.png)
+![image-20260115152054755](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115152054755.png)
 
 
 
@@ -124,7 +124,7 @@ PC r0 r1 r2 r3
 
 ### 1.关于指令集和处理器的几个误区
 
-![image-20260115154841714](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115154841714.png)
+![image-20260115154841714](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115154841714.png)
 
 最后一个问题，竟然可以！所以还是处理器设计和实现是重点，指令集并非是源头核心。
 
@@ -132,4 +132,4 @@ PC r0 r1 r2 r3
 
 ### 2.状态机角度理解计算机
 
-![image-20260115155416995](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260115155416995.png)
+![image-20260115155416995](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260115155416995.png)
