@@ -4,11 +4,11 @@
 
 ### 1.实现取值功能
 
-![image-20260116165707491](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260116165707491.png)
+![image-20260116165707491](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260116165707491.png)
 
 以下是2位ROM的组成，
 
-![image-20260116170437554](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260116170437554.png)
+![image-20260116170437554](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260116170437554.png)
 
 以下是求和数列的指令序列：
 
@@ -48,11 +48,11 @@
 
 此时图中8×8_ROM输出了PC=0的机器码。
 
-![image-20260116183032792](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260116183032792.png)
+![image-20260116183032792](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260116183032792.png)
 
 ### 2.实现GPR及其写入功能
 
-![image-20260116180949526](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260116180949526.png)
+![image-20260116180949526](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260116180949526.png)
 
 #### 设计思路：
 
@@ -62,19 +62,19 @@
 
 下面这个是错的，也是我后面才排查出来的错误，因为D_flip-flop的WE应该和与门相连，而不是和译码器。
 
-![image-20260117204906479](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117204906479.png)
+![image-20260117204906479](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117204906479.png)
 
 更正后，改为了4×8_RAM，原理不变。
 
-![image-20260117205419108](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117205419108.png)
+![image-20260117205419108](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117205419108.png)
 
 ### 3~5.实现支持计算1-10之和的sCPU
 
-![image-20260116204249423](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260116204249423.png)
+![image-20260116204249423](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260116204249423.png)
 
 ![image-20260116222314976](C:/Users/Lenovo/AppData/Roaming/Typora/typora-user-images/image-20260116222314976.png)
 
-![image-20260117190825504](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117190825504.png)
+![image-20260117190825504](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117190825504.png)
 
 #### 设计思路
 
@@ -93,7 +93,7 @@
 11011111    # 7: bner0 r3, 7
 ```
 
-![image-20260117212629912](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117212629912.png)
+![image-20260117212629912](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117212629912.png)
 
 ##### 译码
 
@@ -101,49 +101,49 @@
 
 要根据每种指令的含义，来利用位选择器进行位识别，这样一共就有三种不同的识别，不同的识别连接MUX，选择端口连接2-4译码器的输出端，这样就可以达到对应的指令进行对应的电路处理。
 
-![image-20260117094504609](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117094504609.png)
+![image-20260117094504609](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117094504609.png)
 
 利用位选择器识别最高两位，识别是哪一种指令。再使用2-4译码器，来选择进入哪一种指令的操作。
 
-![image-20260117205653873](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117205653873.png)
+![image-20260117205653873](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117205653873.png)
 
 ##### 执行
 
 ###### 1.如何处理add和li？
 
-![image-20260117205817343](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117205817343.png)
+![image-20260117205817343](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117205817343.png)
 
 如果我自己想的话，卡在了add操作需要2个时钟周期，不像li指令只需要一个时钟周期，所以我不知道如何在一个时钟周期完成add指令，而题中给的提示是修改RAM的规格，可以在一个时钟周期完成同时读和同时写，改完的RAM_Pro如下，
 
-![image-20260117210051194](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117210051194.png)
+![image-20260117210051194](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117210051194.png)
 
-![image-20260117210117407](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117210117407.png)
+![image-20260117210117407](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117210117407.png)
 
-![image-20260117210138218](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117210138218.png)
+![image-20260117210138218](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117210138218.png)
 
 ###### 2.如何实现指令bner0？
 
-![image-20260117212955980](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117212955980.png)
+![image-20260117212955980](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117212955980.png)
 
 ###### 3.如何实现三种指令的选择输出？
 
 利用选择器，选择器的选择端我与2-4译码器的输出端相连
 
-![image-20260117210321666](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117210321666.png)
+![image-20260117210321666](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117210321666.png)
 
 #### 设计电路：
 
-![image-20260117210451665](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117210451665.png)
+![image-20260117210451665](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117210451665.png)
 
 经过测试：
 
 R2最后得数位55，
 
-![image-20260117212534319](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117212534319.png)
+![image-20260117212534319](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117212534319.png)
 
 PC=7.
 
-![image-20260117212607209](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117212607209.png)
+![image-20260117212607209](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117212607209.png)
 
 #### 重点——遇到的bug:
 
@@ -165,7 +165,7 @@ PC=7.
 
 ### 6.和数列求和电路进行对比
 
-![image-20260117190850022](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117190850022.png)
+![image-20260117190850022](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117190850022.png)
 
 #### 数列求和电路：
 
@@ -179,7 +179,7 @@ PC=7.
 
 ### 7.计算10以内的奇数之和
 
-![image-20260117190915050](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117190915050.png)
+![image-20260117190915050](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117190915050.png)
 
 #### 设计思路
 
@@ -206,11 +206,11 @@ PC=7.
 
 最后R2=25，即第三行，二进制为000011001，
 
-![image-20260117172324001](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117172324001.png) 
+![image-20260117172324001](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117172324001.png) 
 
 PC=7.   
 
-![image-20260117215226164](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117215226164.png)                                          
+![image-20260117215226164](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117215226164.png)                                          
 
 #### 对“存储程序”思想的认识
 
@@ -218,13 +218,13 @@ PC=7.
 
 ### 8.添加新指令
 
-![image-20260117172359464](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117172359464.png)
+![image-20260117172359464](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117172359464.png)
 
 #### 设计思路：
 
 ##### 设计sISA
 
-指令out的操作码是01，rs占最低2bit，中间使用0填充。
+指令out的操作码是01，rs2占最低2bit，中间使用0填充。
 
 ##### 设计指令序列：
 
@@ -253,4 +253,4 @@ PC=7.
 
 结果R2=9，PC=7.
 
-![image-20260117222400368](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260117222400368.png)
+![image-20260117222400368](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260117222400368.png)
