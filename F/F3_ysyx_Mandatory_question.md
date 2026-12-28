@@ -119,7 +119,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 ## F3.4—整数的机器以及表示
 
-![image-20260104105111756](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104105111756.png)
+![image-20260104105111756](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104105111756.png)
 
 #### 1.八进制和十进制互转
 
@@ -141,7 +141,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 1.搭建2-4_decoder
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104163336843.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104163336843.png)
 
 **搭建小技巧**：先画对应的真值表，然后模拟A，B，Y的值的格子情况，确定要四个与门，所以必须是A=1和B=1同时满足，才能得到Y=1
 
@@ -149,13 +149,13 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 搭建门电路如下图，已通过测试：
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104160801124.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104160801124.png)
 
 #### 2.把2-4_decoder封装成子电路，再构建3-8_decoder
 
-![image-20260104175317651](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104175317651.png)
+![image-20260104175317651](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104175317651.png)
 
-![image-20260104183039148](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104183039148.png)
+![image-20260104183039148](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104183039148.png)
 
 ##### 分析：
 
@@ -182,23 +182,23 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 下图是，加入sel位的2-4_decoder（有思路但是不知道如何实现有效位sel，百度了一下，学到了三位与门——与(乘)一位1则还是等效二位与门，与(乘)一位0，则全部输出0）
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104195201872.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104195201872.png)
 
 
 
 下图是2个2-4_decoder构成的3-8_decoder
 
-![image-20260104194421598](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104194421598.png)
+![image-20260104194421598](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104194421598.png)
 
 #### 3.搭建七段数码管译码器
 
-![image-20260104200054006](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104200054006.png)
+![image-20260104200054006](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104200054006.png)
 
 ##### 分析：
 
 七段数码管编号：其中，abcd位高四位，efgh为低四位
 
-![image-20260106144659705](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260106144659705.png)
+![image-20260106144659705](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260106144659705.png)
 
 七段数码管显示数字与输出位的真值表（0-9显示数字，其余不显示）
 
@@ -229,13 +229,13 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 （0-9均可实现，此图只展现数字9）
 
-![image-20260106151037870](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260106151037870.png)
+![image-20260106151037870](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260106151037870.png)
 
 
 
 #### 4.搭建十六进制七段数码管
 
-![image-20260106152228656](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260106152228656.png)
+![image-20260106152228656](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260106152228656.png)
 
 ##### 分析:
 
@@ -272,7 +272,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 （0-F均可实现，此图只展现F）
 
-![image-20260106163057427](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260106163057427.png)
+![image-20260106163057427](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260106163057427.png)
 
 #### 小结
 
@@ -292,7 +292,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 1.搭建16-4_encoder
 
-![image-20260106163236477](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260106163236477.png)
+![image-20260106163236477](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260106163236477.png)
 
 **问：如何根据真值表写出逻辑表达式，从而写出门电路？**
 
@@ -335,25 +335,23 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 我利用了第二种办法设计了16-4encoder，但是未使用提示的拨码开关，原因是线太密集了，就舍弃了拨码开关。
 
-![image-20260107165416996](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260107165416996.png)
+![image-20260107165416996](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260107165416996.png)
 
 #### 2.搭建4-2优先编码器
 
 ![image-20260107175844487](C:/Users/Lenovo/AppData/Roaming/Typora/typora-user-images/image-20260107175844487.png)
 
-![image-20260107175337899](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260107175337899.png)
+![image-20260107175337899](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260107175337899.png)
 
 
 
-![image-20260107184308703](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260107184308703.png)
+![image-20260107184308703](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260107184308703.png)
 
-可化简为：
+可化简为：（这里我使用了deepseek生成了一个基于QMC算法的python程序，可以化简逻辑表达式），可见F文件夹内部为QMC_tool.py
 
-![image-20260110161658215](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110161658215.png)
+![image-20260110161658215](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110161658215.png)则可设计门电路为：
 
-则可设计门电路为：
-
-![image-20260110162314437](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110162314437.png)
+![image-20260110162314437](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110162314437.png)
 
 使用门电路数量（符合对等原则）
 
@@ -377,27 +375,27 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 1.搭建1位2-1_MUX
 
-![image-20260104173623365](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260104173623365.png)
+![image-20260104173623365](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260104173623365.png)
 
 搭建如下图，必须同时满足Di=1和S选中，才会被选中
 
-![image-20260108095210558](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108095210558.png)
+![image-20260108095210558](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108095210558.png)
 
 #### 2.搭建3位4-1_MUX
 
-![image-20260108094245820](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108094245820.png)
+![image-20260108094245820](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108094245820.png)
 
 
 
 设计思路：3位的选择器，输入和输出都要满足3位，但选择器只能输出1位数据，所以利用分线器来进行位扩展，其余的思路与1位2-1_MUX一样，设计图如下，已通过测试：
 
-![image-20260108101622139](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108101622139.png)
+![image-20260108101622139](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108101622139.png)
 
 
 
 #### 3.搭建可切换进位计数制的七段数码管
 
-![image-20260108101734604](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108101734604.png)
+![image-20260108101734604](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108101734604.png)
 
 ##### 设计思路：
 
@@ -415,7 +413,7 @@ A4可以当做2-1_MUX的信号量S，A4=0时显示0-7，A4=1时显示8-15（8显
 
 设计图如下：
 
-![image-20260108171657961](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108171657961.png)
+![image-20260108171657961](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108171657961.png)
 
 ##### 小结：
 
@@ -429,15 +427,15 @@ A4可以当做2-1_MUX的信号量S，A4=0时显示0-7，A4=1时显示8-15（8显
 
 #### 1.搭建比较器
 
-![image-20260108172350510](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260108172350510.png)
+![image-20260108172350510](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260108172350510.png)
 
 相同时，
 
-![image-20260109092227608](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109092227608.png)
+![image-20260109092227608](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109092227608.png)
 
 不同时，
 
-![image-20260109092245421](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109092245421.png)
+![image-20260109092245421](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109092245421.png)
 
 利用异或门+非门，搭建同或门
 
@@ -445,7 +443,7 @@ A4可以当做2-1_MUX的信号量S，A4=0时显示0-7，A4=1时显示8-15（8显
 
 #### 2.搭建1位全加器
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109092338816.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109092338816.png)
 
 1位全加器的真值表：
 
@@ -470,21 +468,21 @@ A4可以当做2-1_MUX的信号量S，A4=0时显示0-7，A4=1时显示8-15（8显
 
 ##### 逻辑表达式公式总结：
 
-![image-20260109111301915](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109111301915.png)
+![image-20260109111301915](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109111301915.png)
 
 ##### 运行bug：
 
 S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
-![image-20260109112206402](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109112206402.png)
+![image-20260109112206402](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109112206402.png)
 
 修改：
 
-![image-20260109112726533](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109112726533.png)
+![image-20260109112726533](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109112726533.png)
 
 #### 3.搭建4位加法器
 
-![image-20260109113328080](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109113328080.png)
+![image-20260109113328080](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109113328080.png)
 
 ##### 设计思路：
 
@@ -494,17 +492,17 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 下面是没有进位的，
 
-![image-20260109122118904](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109122118904.png)
+![image-20260109122118904](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109122118904.png)
 
 下面是有进位的，
 
-![image-20260109122200643](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109122200643.png)
+![image-20260109122200643](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109122200643.png)
 
 ## F3.6——整数的编码
 
 #### 1.搭建4位全减法器
 
-![image-20260109152201769](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109152201769.png)
+![image-20260109152201769](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109152201769.png)
 
 ##### 设计思路：
 
@@ -527,39 +525,39 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 无借位的情况，即A0≥B0
 
-![image-20260109184254954](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109184254954.png)
+![image-20260109184254954](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109184254954.png)
 
 有借位的情况，即A0＜B0
 
-![image-20260109184422928](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109184422928.png)
+![image-20260109184422928](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109184422928.png)
 
 #### 2.搭建4位原码加法器
 
-![image-20260109184442481](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260109184442481.png)
+![image-20260109184442481](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260109184442481.png)
 
 ##### 设计思路：
 
-![原码加法器设计思路](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/原码加法器设计思路.png)
+![原码加法器设计思路](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/原码加法器设计思路.png)
 
 ##### 设计电路：
 
 ###### 情况1：同号
 
-![image-20260110171807304](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110171807304.png)
+![image-20260110171807304](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110171807304.png)
 
 ###### 情况2：异号
 
 异号时，|A|＞|B|
 
-![image-20260110171742668](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110171742668.png)
+![image-20260110171742668](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110171742668.png)
 
 异号时，|A|<|B|
 
-![image-20260110172157000](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110172157000.png)
+![image-20260110172157000](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110172157000.png)
 
 ###### 单独测试：-0的情况
 
-![image-20260110172240289](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110172240289.png)
+![image-20260110172240289](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110172240289.png)
 
 可以看出，设计的电路完全通过了测试，就是太过复杂，应该可以优化
 
@@ -571,7 +569,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 #### 3.搭建4位反码加法器
 
-![image-20260110114235900](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110114235900.png)
+![image-20260110114235900](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110114235900.png)
 
 设计思路：把所给反码转化成原码，然后利用原码的加法器进行加法，设计一个4bit反码器，再封装成子电路，拼接上原码加法器。
 
@@ -581,19 +579,19 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 设计电路：
 
-![image-20260110172747703](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110172747703.png)
+![image-20260110172747703](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110172747703.png)
 
 ##### 4bit反码加法器：
 
 封装成子电路后拼接，可以看出-0情况也可正确计算。
 
-![image-20260110172923346](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110172923346.png)
+![image-20260110172923346](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110172923346.png)
 
 
 
 #### 4.检测补码加法是否发生溢出
 
-![image-20260110175930963](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110175930963.png)
+![image-20260110175930963](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110175930963.png)
 
 ##### 一位补码加法真值表
 
@@ -612,9 +610,9 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 得出逻辑表达式 (notA and notB and C) or (A and B and notC)，再进行化简得（基于Q-M算法的自编小程序）
 
-![image-20260110185751642](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110185751642.png)
+![image-20260110185751642](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110185751642.png)
 
-##### 设计电路如下：![image-20260110185520053](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260110185520053.png)
+##### 设计电路如下：![image-20260110185520053](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260110185520053.png)
 
 
 
@@ -624,7 +622,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 #### 1.搭建SR锁存器
 
-![image-20260111154146163](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260111154146163.png)
+![image-20260111154146163](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260111154146163.png)
 
 ##### 设计思路：
 
@@ -640,11 +638,11 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 ##### 设计电路图：
 
-![image-20260111173927510](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260111173927510.png)
+![image-20260111173927510](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260111173927510.png)
 
 #### 2.分析D_Latch的行为
 
-![image-20260113085236940](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113085236940.png)
+![image-20260113085236940](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113085236940.png)
 
 ##### D_Latch的真值表
 
@@ -667,7 +665,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 #### 3.搭建D_Latch
 
-![image-20260111183047158](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260111183047158.png)
+![image-20260111183047158](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260111183047158.png)
 
 ##### 设计思路：
 
@@ -681,11 +679,11 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 已通过所有测试
 
-![image-20260113181113007](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113181113007.png)
+![image-20260113181113007](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113181113007.png)
 
 #### 4.搭建带复位功能的D_Latch
 
-![image-20260111183148197](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260111183148197.png)
+![image-20260111183148197](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260111183148197.png)
 
 ##### 设计思路：
 
@@ -697,11 +695,11 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 ##### 设计电路图：
 
-![image-20260113181136130](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113181136130.png)
+![image-20260113181136130](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113181136130.png)
 
 #### 5.用D锁存器实现位翻转功能
 
-![image-20260111183220622](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260111183220622.png)
+![image-20260111183220622](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260111183220622.png)
 
 ##### 设计思路：
 
@@ -711,13 +709,13 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 当WE=0时，D锁存器不透明（即直接输出Q，锁存器不处理）
 
-![image-20260113181352971](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113181352971.png)
+![image-20260113181352971](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113181352971.png)
 
 当WE=1时，D锁存器透明（即锁存器处理Q再输出）：
 
 挂起：按照理论电路应该震荡，但是我设计的电路并未震荡，我也没找到哪里有问题，所以这个bug挂起，待解决。
 
-![image-20260113181249273](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113181249273.png)
+![image-20260113181249273](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113181249273.png)
 
 于是我分离了输入D和输出not_Q,通过观察它俩的值和手动变换引脚来进行模拟翻转的原理。
 
@@ -729,7 +727,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 如此循环往复，即产生了震荡。
 
-![image-20260113181206740](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113181206740.png)
+![image-20260113181206740](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113181206740.png)
 
 ##### 分析震荡原因：
 
@@ -743,7 +741,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 #### 1.搭建D触发器
 
-![image-20260113142328552](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113142328552.png)
+![image-20260113142328552](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113142328552.png)
 
 ##### 设计思路：
 
@@ -771,21 +769,21 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 ###### 主从式D_flip-flop：
 
-![image-20260113183819061](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113183819061.png)
+![image-20260113183819061](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113183819061.png)
 
 ###### 封装的子电路D_Latch：
 
-![image-20260113182115164](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113182115164.png)
+![image-20260113182115164](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113182115164.png)
 
 #### 2.搭建带复位功能的D_flip-flop
 
-![image-20260113145451736](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113145451736.png)
+![image-20260113145451736](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113145451736.png)
 
 ##### 异步复位：
 
 只要点击Reset=1，则立刻复位为0。
 
-![image-20260113184332072](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113184332072.png)
+![image-20260113184332072](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113184332072.png)
 
 ##### 同步复位：
 
@@ -797,7 +795,7 @@ S=(A⊕B)⊕Cin，不是三者一起异或，是先A异或B，再异或Cin
 
 #### 3.用D触发器实现位翻转功能
 
-![image-20260113150056572](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113150056572.png)
+![image-20260113150056572](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113150056572.png)
 
 ##### 分析带有翻转功能的主从D_flip-flop：
 
@@ -817,15 +815,15 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 分离后的，
 
-![image-20260113193056686](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113193056686.png)
+![image-20260113193056686](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113193056686.png)
 
 爆红：
 
-![image-20260113193203811](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113193203811.png)
+![image-20260113193203811](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113193203811.png)
 
 #### 4.搭建带使能端的D触发器
 
-![image-20260113141532938](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113141532938.png)
+![image-20260113141532938](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113141532938.png)
 
 ##### 设计思路：
 
@@ -833,15 +831,15 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 ##### 设计电路图：
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113184610218.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113184610218.png)
 
 ### 寄存器
 
 #### 1.搭建4位寄存器
 
-![image-20260114085516084](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114085516084.png)
+![image-20260114085516084](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114085516084.png)
 
-![image-20260113194908903](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260113194908903.png)
+![image-20260113194908903](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260113194908903.png)
 
 ##### 设计思路：
 
@@ -849,11 +847,11 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 ##### 设计电路图：
 
-![image-20260114092221511](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114092221511.png)
+![image-20260114092221511](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114092221511.png)
 
 #### 2.搭建4位计数器
 
-![image-20260114092244448](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114092244448.png)
+![image-20260114092244448](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114092244448.png)
 
 ##### 设计思路：
 
@@ -863,23 +861,23 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 由4位寄存器和4位全加器组成的4位计数器
 
-![image-20260114101909222](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114101909222.png)
+![image-20260114101909222](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114101909222.png)
 
 
 
 4位寄存器，且带有同步复位功能。
 
-![image-20260114175014058](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114175014058.png)
+![image-20260114175014058](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114175014058.png)
 
 
 
 四位全加器
 
-![image-20260114101801545](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114101801545.png)
+![image-20260114101801545](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114101801545.png)
 
 #### 2.设计数列求和电路
 
-![image-20260114115754459](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114115754459.png)
+![image-20260114115754459](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114115754459.png)
 
 ##### 设计思路：
 
@@ -893,21 +891,21 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 当a=10时，sum=55（十进制）。
 
-![image-20260114180417642](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114180417642.png)
+![image-20260114180417642](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114180417642.png)
 
 ###### 8bit寄存器：
 
-![image-20260114180601589](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114180601589.png)
+![image-20260114180601589](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114180601589.png)
 
 ###### 8bit加法器：
 
-![](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114180647926.png)
+![](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114180647926.png)
 
 
 
 #### 3.实现电子时钟
 
-![image-20260114113740778](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114113740778.png)
+![image-20260114113740778](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114113740778.png)
 
 ##### 设计思路：
 
@@ -929,11 +927,10 @@ D=0时，上升沿时输出Q=0，not_Q=1，另D=not_Q=1，又翻转一次；
 
 选择2.0HZ，启用时钟模拟则可实现自动。
 
-![image-20260114160437639](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114160437639.png)
+![image-20260114160437639](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114160437639.png)
 
 ###### 电子时钟：
 
 已经过测试，可以正常进位显示。
 
-![image-20260114182225667](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260114182225667.png)
-
+![image-20260114182225667](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260114182225667.png)
