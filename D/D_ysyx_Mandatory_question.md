@@ -85,7 +85,7 @@ jalr	rd,rs1,imm
 jalr	rd,imm(rs1)
 ```
 
-![image-20260118123333574](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118123333574.png)
+![image-20260118123333574](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118123333574.png)
 
 ###### 译码操作：
 
@@ -252,7 +252,7 @@ I型指令
 
 将一个 32 位的值从内存加载到寄存器 rd 中。
 
-![image-20260118181932966](https://gitee.com/brownie145810/ysyx_pic/raw/master/ysyx_pic/image-20260118181932966.png)
+![image-20260118181932966](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/image-20260118181932966.png)
 
 #### bne指令——sel=9
 
@@ -405,7 +405,7 @@ run: ...
 
 `-b`意思是批处理,自动执行`c`.
 
-#### 批处理测试
+# 批处理测试
 
 ```shell
 make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift" -j
