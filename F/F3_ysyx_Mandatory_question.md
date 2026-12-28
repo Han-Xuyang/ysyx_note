@@ -4,7 +4,7 @@
 
 ### 1.分析门电路（晶体管电路）
 
-![image-20260103143307119](https://gitee.com/brownie145810/ysyx_pic/raw/master/image-20260103143307119.png)
+![image-20260103143307119](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/raw/master/image-20260103143307119.png)
 
 
 
@@ -59,19 +59,19 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 #### 延伸笔记：N输入与非门计算门电路的面积
 
-![image-20260103154911038](https://gitee.com/brownie145810/ysyx_pic/raw/master/image-20260103154911038.png)
+![image-20260103154911038](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/raw/master/image-20260103154911038.png)
 
 
 
 ### 4.搭建异或门
 
-![image-20260103155833417](https://gitee.com/brownie145810/ysyx_pic/raw/master/image-20260103155833417.png)
+![image-20260103155833417](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/raw/master/image-20260103155833417.png)
 
 逻辑门组成的门电路如下，预计转化成晶体管结构应该需要2×2+~~8×2~~+6＝~~26~~个晶体管，改为2×2+6×2+6＝22个晶体管
 
 我的误区改正：根据门电路的搭建晶体管的设计，门电路面积＝晶体管数量（不考虑对等原则）。
 
-![image-20260103155918583](https://gitee.com/brownie145810/ysyx_pic/raw/master/image-20260103155918583.png)
+![image-20260103155918583](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/raw/master/image-20260103155918583.png)
 
 #### 延伸知识点：分析异或门全定制电路
 
@@ -85,7 +85,7 @@ N1和N2并联，导通一个即可；但P1和p2串联，必须同时导通
 
 ### 5.设计同或门
 
-![image-20260103161537744](https://gitee.com/brownie145810/ysyx_pic/raw/master/image-20260103161537744.png)
+![image-20260103161537744](https://cdn.jsdelivr.net/gh/Han-Xuyang/Piclist_imags@main/ysyx_pic/raw/master/image-20260103161537744.png)
 
 ##### 构建思路
 
