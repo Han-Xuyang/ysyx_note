@@ -65,7 +65,7 @@ git switch tracer-ysyx  # 切换到最终需要提交到的分支下
 git cherry-pick b6eb88(错误提交的Hash编号) 
 ```
 
-make ARCH=riscv32e-ysyxsoc run ALL="recursion crc32 if-else shift unalign bit add bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
+
 
 # 批处理测试
 
@@ -569,7 +569,7 @@ X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
 
 
 
-##### 第二次复盘
+##### <a id="second-review"></a>第二次复盘
 
 假设程序是：
 
@@ -652,7 +652,7 @@ X_IFU_RUN: begin  // X_IFU_RUN = 2'h01
 
 
 
-######  <a id="second-review"></a> 第二次复盘总结（重点）
+###### 第二次复盘总结（重点）
 
 唯一额外出现的问题：`AXI4`总线在`LSU`和`SOC`通信的时候，`LSU`的`AW`事务被多次来回拉高拉低，导致无法进入`B`事务，原因是：
 
@@ -896,37 +896,6 @@ _start:
 | 含义 | 程序**运行时**访问 `.data` 的地址 | `.data` 的**初值**在镜像文件里存放的地址 |
 |  值  |            `SRAM_BASE`            |               `MROM_BASE`                |
 | 谁用 |   运行时 `sw`/`lw` 访问全局变量   |       `start.S` 启动时拷贝的源地址       |
-
----
-
-
-
-
-
-##### 实现 `putch()`
-
-UART 16550  `0x1000_0000~0x1000_0fff`
-
-**先认识 UART 16550 的两个寄存器**
-
-| 偏移 | 寄存器                                 | 作用                    |
-| :--- | :------------------------------------- | :---------------------- |
-| `+0` | **`THR`**（Transmit Holding Register） | 写这里 = 发送一个字符   |
-| `+5` | **`LSR`**（Line Status Register）      | 读这里 = 查看 UART 状态 |
-
-**`LSR` 的 `bit5`（第 6 bit）叫 `THRE`（Transmit Holding Register Empty）**：
-
-- `THRE = 1`：THR 为空，**可以写新字符**
-- `THRE = 0`：THR 里还有字符没发完，**此时写会覆盖/丢失**
-
-```c
-void putch(char ch) {
-  volatile uint8_t *lsr = (volatile uint8_t *)(UART16550_BASE + 5);
-  volatile uint8_t *thr = (volatile uint8_t *)(UART16550_BASE + 0);
-  while (!(*lsr & 0x20));
-  *thr = ch;
-}
-```
 
 ------
 
@@ -1179,3 +1148,156 @@ Yang@yyl-Ubuntu:~/ysyx/ysyx-workbench$ grep -rn -e "--gc-sections" \
 
 ### 支持全局变量的写入操作
 
+#### Q：通过`bootloader`将数据段加载到内存
+
+> [!IMPORTANT]
+>
+> 根据上述内容, 在`TRM`调用`main()`函数前, 将数据段加载到`SRAM`, 从而支持后续代码写入全局变量. 如果你的实现正确, 你应该能成功运行`cpu-tests`中除`hello-str`外的所有测试.
+>
+> 一些提示:
+>
+> 1. `bootloader`的加载过程可以通过汇编代码编写一些简单循环来实现, 也可以在C代码中调用`memcpy()`等函数
+> 2. 链接脚本的编写可以参考[官方文档](https://sourceware.org/binutils/docs/ld/index.html)
+>    - 为了强迫大家仔细RTFM, 我们在上述介绍中忽略了一个你有可能已经想到的小细节, 这个细节已经在官方文档中提到, 即使你真的没想到, 也可以通过仔细阅读文档来得知
+> 3. 可以通过`--print-map`选项查看`ld`如何进行链接
+
+关于修改`ld`文件，前面已经完成，可以参考 [重定位](# 重定位)。
+
+##### 1）`ld`关键改动
+
+| 改动                          | 作用                                                         |
+| :---------------------------- | :----------------------------------------------------------- |
+| `.bss (NOLOAD)`               | 告诉链接器 `.bss` 只在 `SRAM` 占 `VMA`，不生成文件内容、不归入 `PT_LOAD` 的 `LMA` |
+| `.data` 增加 `*(.sdata*)`     | 收掉 `.sdata.str1` 这类小数据孤儿段                          |
+| `.rodata` 增加 `*(.srodata*)` | 防止小只读数据变成孤儿段                                     |
+| `KEEP(*(entry))`              | 防止 `--gc-sections` 把入口段回收掉                          |
+
+
+
+##### 2）关于 `sh / sb` 指令
+
+核心：==**<u>前提，内存地址`Mem_addr`低 2 bit 必须清零，保证对齐。</u>**==`store`指令：准备好`wdata`和 `Mem_addr`，然后存到内存中。
+
+在`AXI4`总线为中，需要额外考虑`wstrb`：`wstrb`是指 `data` 的字节位置；`Mem_addr[1:0]`是指代表位置对应的数值，以二进制形式表达出来。写入的时候，`soc`会根据`wstrb`仅仅写入`wdata`的某几个字节，其余的字节不进行写入。`wdata`需要根据`Mem_addr[1:0]`来判断写入哪一个字节，再进行移位置或者相与，以及根据`Mem_addr[1:0]`来生成`wstrb`.
+
+`sh / shu` 指令
+
+| `Mem_addr[1:0]` | 是否合法 `sh` | `WSTRB` | `WDATA lane` |
+| :-------------: | :-----------: | :-----: | :----------: |
+|      `00`       |   ✅ 低半字    | `0011`  |   `[15:0]`   |
+|      `01`       |   ❌ 非对齐    |    —    |      —       |
+|      `10`       |   ✅ 高半字    | `1100`  |  `[31:16]`   |
+|      `11`       |   ❌ 非对齐    |    —    |      —       |
+
+`sb / sbu` 指令
+
+| `Mem_addr[1:0]` | `WSTRB` | 数据 `lane` |
+| :-------------: | :-----: | :---------: |
+|      `00`       | `0001`  |   `[7:0]`   |
+|      `01`       | `0010`  |  `[15:8]`   |
+|      `10`       | `0100`  |  `[23:16]`  |
+|      `11`       | `1000`  |  `[31:24]`  |
+
+例1：译码后得到的指令为`sb`指令，`Mem_addr[1:0]=01`，取出的数据为`0x12345678`，意味着需要写入编号为 `1` 的字节（有 `4` 个合法编号的字节），于是`wstrb=0010B`，`wdata`经过位移变为`0x00005600`.
+
+例2：译码后得到的指令为`sh`指令，`Mem_addr[1:0]=10`，取出的数据为`0x12345678`，意味着需要写入编号为 `2` 的字（有 `2` 个合法编号的字节），于是`wstrb=1100B`，`wdata`经过位移变为`0x12340000`.
+
+
+
+##### 3）关于 `store` 指令的`Difftest`
+
+思路：由于`npc`无法高效地从`soc`取得内存数据，与`nemu`进行对比，于是仅仅对比当前特定字节/字。
+
+==**<u>地址对齐后</u>**==，从`nemu`取得`wdata`，然后根据`Mem_addr[1:0]`进行位移得到特定字节/字，`npc`的`wdata`同理，然后再进行对比。
+
+
+
+### 通过串口输出
+
+#### Q：实现`putch()`
+
+> [!IMPORTANT]
+>
+> 仿照上文的`char-test`, 通过向`UART16550`写入字符, 实现`putch()`的功能. 实现后运行`hello`程序, 如果你的实现正确, 你将看到`NPC`输出若干字符.
+>
+> 不过你发现`NPC`并没有输出全部字符, 尽管这并不是我们所期望的, 但目前来说这是预期行为, 我们接下来将会修复这个问题.
+
+A：`UART 16550` 范围 `0x1000_0000~0x1000_0fff`
+
+##### 认识 UART 16550 的两个寄存器
+
+| 偏移 | 寄存器                                 | 作用                    |
+| :--- | :------------------------------------- | :---------------------- |
+| `+0` | **`THR`**（Transmit Holding Register） | 写这里 = 发送一个字符   |
+| `+5` | **`LSR`**（Line Status Register）      | 读这里 = 查看 UART 状态 |
+
+**`LSR` 的 `bit 5`（第 6 bit）叫 `THRE`（Transmit Holding Register Empty）**：
+
+- `THRE = 1`：THR 为空，**可以写新字符**
+- `THRE = 0`：THR 里还有字符没发完，**此时写会覆盖/丢失**
+
+```c
+void putch(char ch) {
+  volatile uint8_t *lsr = (volatile uint8_t *)(UART16550_BASE + 5);
+  volatile uint8_t *thr = (volatile uint8_t *)(UART16550_BASE + 0);
+  while (!(*lsr & 0x20));
+  *thr = ch;
+}
+```
+
+
+
+#### Q：观察`NPC`输出的行为
+
+> [!IMPORTANT]
+>
+> 尝试修改`hello.c`的代码, 增加或减少字符串的长度, 观察`NPC`输出字符串的行为. 根据你的观察, 你猜测原因可能是什么?
+>
+> 这个问题更本质的提问方式是: 你是否了解"程序在`ysyxSoC`中输出一个字符"的每一处细节? 尽管我们接下来就会公布答案, 愿意挑战的同学可以先暂停往下阅读, 尝试`RTFSC`梳理其中的每一处细节, 毕竟通过自己的探索获得答案能收获更大的成就感.
+
+A：下面是我编写的`hello.c`,
+
+```C
+#include "trap.h"
+
+#define UART_BASE 0x10000000
+#define UART_TX   0x00
+int main() {
+	int n = 100;
+	while(n--){
+  		*(volatile char *)(UART_BASE + UART_TX) = 'h';
+  		*(volatile char *)(UART_BASE + UART_TX) = 'e';
+  		*(volatile char *)(UART_BASE + UART_TX) = 'l';
+  		*(volatile char *)(UART_BASE + UART_TX) = 'l';
+  		*(volatile char *)(UART_BASE + UART_TX) = 'o';
+  		*(volatile char *)(UART_BASE + UART_TX) = '\n';
+	} //while (1);
+}
+```
+
+输出如下：
+
+```shell
+hello
+hello
+hell✅ HIT GOOD!
+ebreak() called, simulation will stop.
+test list [1 item(s)]: hello
+[         hello] PASS
+```
+
+
+
+#####  UART 16550 的特点
+
+- 缓冲区为 16字节 `FIFO` 的队列；
+- 第17字节以及后面，会被丢弃，而不是覆盖；
+
+基本流程：
+
+先检测`UART16550` 的 bit 5 是否为1，
+
+- 如果是1,那么就进行==<u>入队</u>==一个字符到缓冲区，直到装满16字节，后面再输入则丢弃；
+- 如果是0,那么就循环查看bit 5；
+
+等到 `n=100` 循环结束后，输出队列。
