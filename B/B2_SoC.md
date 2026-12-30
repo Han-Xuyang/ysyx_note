@@ -1,117 +1,3 @@
-# git基本操作
-
-## 1）创建/切换/删除 分支
-
-```bash
-git branch               #查看所有分支/查看当前分支*
-git status               #查看当前分支
-git checkout 分支名       #切换到某个分支/Hash的前4位，即可创建一个对应的新分支
-git checkout -b 分支名    #创建某个分支
-git branch -D 11a4       #删除叫11a4的分支
-```
-
-## 2）操作分支
-
-### a.查看分支内容
-
-```bash
-git log                          #查看新的提交信息
-git status                       #查看文件有哪些变化
-git diff                         #更直观的看有哪些变化
-git show 11a4:semu.c >> 11a4.c   #查看11a4分支下的semu.c文件，并且存储到11a4.c文件里
-```
-
-==绝对不要==使用这个读档，==比这个存档新的所有记录都将被删除==，这意为着不能随便回到"将来"了.
-
-```bash
-git reset --hard 2faa0         #绝对不要使用这个读档
-```
-
-### b.给分支添加新文件
-
-``` bash
-git add (文件名)file.c         #把当前文件存到暂存区
-git add .                     #把所有改动过的文件存到暂存区
-git reset HEAD minirv32       #清除刚刚提交该分支的文件
-git status                    #再次确认文件列表
-git commit                    #把暂存区所有文件提交到永久区，会进入vim进行编辑
-git commit --allow-empty      #这样允许提交没做任何修改的相同文件
-git commit  文件名1 文件名2     #把暂存区的2个文件提交到永久区
-git commit -m                 #把暂存区所有文件提交到永久区，不会进入vim，直接提交编辑内容
-```
-
-### c.合并分支（待测试）
-
-```bash
-git checkout master               #先切换到主分支
-git merge 11a4（要合并的分支名）     #合并11a4到master，但不删除11a4
-```
-
-## 3）自己的常用git指令
-
-```bash
-git add 文件(夹)名  #把当前文件存到暂存区
-git switch tracer-ysyx  # 切换仓库
-git restore .      #丢弃主仓库当前所有未git commit的修改（就是红色的）
-git restore --staged . #清除暂存区
-git restore --staged homework/Two_way_switch/obj_dir/Vtop* #清除暂存区中某个特定的文件
-git rm --cached -f nemu/tools/capstone/repo  #删除暂存区的某个文件夹
-git ls-tree tracer-ysyx #查看分支tracer-ysyx的目录
-git ls-tree tracer-ysyx:homework #查看tracer-ysyx分支下文件夹homework的目录
-cat scripts/pdk/icsprout55.tcl  #获取该tcl文件
-
-#提交错分支的话，这样可以纠正
-git switch tracer-ysyx  # 切换到最终需要提交到的分支下
-git cherry-pick b6eb88(错误提交的Hash编号) 
-```
-
-
-
-# 批处理测试
-
-```shell
-make ARCH=riscv32e-ysyxsoc run ALL="char-test" -j
-make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift" -j
-# 所有测试程序的集合 -j8
-make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift unalign bit add hello-str bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
-make ARCH=riscv32-nemu run ALL="recursion crc32 if-else shift unalign bit add hello-str bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
-```
-
-需要命令里面不要`-e $(ELF_FILE)`和`-v`，以及关闭`sdb`，其他的无所谓：
-
-```makefile
-run: insert-arg
-	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="-t -d -w -b $(NPCFLAGS)" IMG=$(IMAGE).bin 
-        #-e $(ELF_FILE)(ftrace) 
-        #-v(vga) -t(itrace & mtrace) -w(wtrace) -b(no sdb) -d(difftest)
-```
-
-最大可以一次并行`-j`14个测试文件，但是15个会闪退，可能是内存上限，可以依靠`-j4`或者`-j8`来规定最大并行数量。
-
-
-
-# 从一堆 Warning 里挖出 Error
-
-`Verilator` 默认会把所有 warning 都打出来，把真正的 error 淹没。下面几招可以把 error 单独揪出来。
-
-方法 1：把输出重定向到文件，再 `grep`（最直接）
-
-```bash
-make ARCH=riscv32e-npc run ALL=dummy > build.log 2>&1
-# 然后 只看错误
-grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
-```
-
-写法 2：一边跑一边过滤，只显示错误
-
-```bash
-make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
-```
-
-------
-
-
-
 # B2-`SoC`计算机系统
 
 ## ysyxSoC
@@ -145,7 +31,7 @@ make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined ref
 
  - 1）访问设备`x bit`会造成不同的状态机
 
-   之前是仿真从内存读出设备数据，一次性读出`32bit`，不会修改设备内容；但是在真实的设备中，读出数据是会修改设备状态的，比如读出data后设备会清除该data，所以读出`4bit`或者`16bit`造成的状态机是完全不同的，此时需要==<u>按照设备寄存器的约定</u>==来访问设备。
+   之前是仿真从内存读出设备数据，一次性读出`32bit`，不会修改设备内容；但是在真实的设备中，读出数据是会修改设备状态的，比如读出data后设备会清除该data，所以读出`4bit`或者`16bit`造成的状态机是完全不同的，此时需要<u>**按照设备寄存器的约定**</u>来访问设备。
 
 - 2）`AXI4-Lite`总线无法实现访问 `x bit`.
 
@@ -731,7 +617,7 @@ g++ 编译链接 → 生成 C++ 类 obj_dir/VysyxSoCFull（含所有子模块寄
 
 
 
-==注意：执行的第一条机器指令，是 `start.S` 汇编出来的那条机器指令（`_start`），而不是我调用的 C 程序翻译出的第一条机器指令。==
+**注意：执行的第一条机器指令，是 `start.S` 汇编出来的那条机器指令（`_start`），而不是我调用的 C 程序翻译出的第一条机器指令。**
 
 ------
 
@@ -974,7 +860,7 @@ pmem (0x0000 ~ 0x3000, 4KB + 8KB = 12KB)
 
 **Bug**：我需要在`npc`执行完一条指令`sw`或者`load`后对比内存，使用`DPIC`来取出`mem_addr`, 但是这个值是动态的，`LSU`和`SOC`握手完成后，再返回执行`difftest`，`mem_addr`此时就会变成0,只有中间值才是正确的`mem_addr`, 我要如何取得正确的`mem_addr`呢？
 
-Answer：我是在握手成功时，就把所有的 `req_addr` , `req_rdata`等都变为0，所以最后对比的都是`0`。修改：不在握手成功时都改为零，而是等下一条访存指令覆盖相关的 `req_`，反正非访存指令也不使用 `req_`，故不产生影响。
+**Answer**：我是在握手成功时，就把所有的 `req_addr` , `req_rdata`等都变为0，所以最后对比的都是`0`。修改：不在握手成功时都改为零，而是等下一条访存指令覆盖相关的 `req_`，反正非访存指令也不使用 `req_`，故不产生影响。
 
 
 
@@ -1176,7 +1062,7 @@ Yang@yyl-Ubuntu:~/ysyx/ysyx-workbench$ grep -rn -e "--gc-sections" \
 
 ##### 2）关于 `sh / sb` 指令
 
-核心：==**<u>前提，内存地址`Mem_addr`低 2 bit 必须清零，保证对齐。</u>**==`store`指令：准备好`wdata`和 `Mem_addr`，然后存到内存中。
+核心前提：**<u>内存地址`Mem_addr`低 2 bit 必须清零，保证对齐。</u>**`store`指令：准备好`wdata`和 `Mem_addr`，然后存到内存中。
 
 在`AXI4`总线为中，需要额外考虑`wstrb`：`wstrb`是指 `data` 的字节位置；`Mem_addr[1:0]`是指代表位置对应的数值，以二进制形式表达出来。写入的时候，`soc`会根据`wstrb`仅仅写入`wdata`的某几个字节，其余的字节不进行写入。`wdata`需要根据`Mem_addr[1:0]`来判断写入哪一个字节，再进行移位置或者相与，以及根据`Mem_addr[1:0]`来生成`wstrb`.
 
@@ -1208,7 +1094,17 @@ Yang@yyl-Ubuntu:~/ysyx/ysyx-workbench$ grep -rn -e "--gc-sections" \
 
 思路：由于`npc`无法高效地从`soc`取得内存数据，与`nemu`进行对比，于是仅仅对比当前特定字节/字。
 
-==**<u>地址对齐后</u>**==，从`nemu`取得`wdata`，然后根据`Mem_addr[1:0]`进行位移得到特定字节/字，`npc`的`wdata`同理，然后再进行对比。
+**<u>地址对齐后</u>**，从`nemu`取得`wdata`，然后根据`Mem_addr[1:0]`进行位移得到特定字节/字，`npc`的`wdata`同理，然后再进行对比。
+
+
+
+##### 4）关于 `lbu / lb / lhu / lh` 指令
+
+核心前提，**<u>内存地址`Mem_addr`低 2 bit 必须清零，保证对齐。</u>**
+
+`load`指令：根据对齐后的`Mem_addr`，从内存中取出`rdata`，然后存到`GPRs`中。
+
+在`AXI4`总线为中，不需要额外考虑`rmask`，该总线中没有：只需要根据`Mem_addr[1:0]` 进行移位，移动到低16 bit 或者 低8 bit 得到 `rdata`。
 
 
 
@@ -1288,16 +1184,310 @@ test list [1 item(s)]: hello
 
 
 
-#####  UART 16550 的特点
+#### Q：正确实现串口的初始化
 
-- 缓冲区为 16字节 `FIFO` 的队列；
-- 第17字节以及后面，会被丢弃，而不是覆盖；
+> [!IMPORTANT]
+>
+> 你需要在`TRM`中添加代码, 设置串口的除数寄存器. 由于`ysyxSoC`本质上还是一个仿真环境, 没有串口接收端, 也没有电气特性的概念, 因此目前可随意设置上述除数, 不必担心误码率的问题. 当然, 在真实的芯片中, 除数寄存器的设置是需要仔细考量的. 此外, 我们也会在后续实验内容中接入一个串口终端来进行更多的测试.
+>
+> 具体如何设置除数, 你可以RTFM了解`UART IP`的功能, 也可以`RTFSC`, 结合`UART16550`寄存器的`RTL`实现, 帮助你理解设置的除数如何工作.
 
-基本流程：
+A：
 
-先检测`UART16550` 的 bit 5 是否为1，
+##### 1） `UART16550` 的地址 0/1 是复用的
 
-- 如果是1,那么就进行==<u>入队</u>==一个字符到缓冲区，直到装满16字节，后面再输入则丢弃；
-- 如果是0,那么就循环查看bit 5；
+###### a）`UART16550` 的模式 0
 
-等到 `n=100` 循环结束后，输出队列。
+```tex
+========================================================================================================
+模式 0：DLAB = 0  (LCR 的 bit7 = 0) —— 正常访问模式
+========================================================================================================
+ 偏移     偏移     软件访问   名称      访问  bit7    bit6    bit5    bit4    bit3    bit2    bit1    bit0
+(二进制)  (十进制)
+--------------------------------------------------------------------------------------------------------
+ 000b      0      uart[0]   RBR(R)     R   [  		RBR[7:0]：接收缓冲器 / RX FIFO 出口（8位数据）         ]
+                            THR(W)     W   [  		THR[7:0]：发送保持器 / TX FIFO 入口（8位数据）         ]
+--------------------------------------------------------------------------------------------------------
+ 001b      1      uart[1]   IER        RW  [  0   |  0   |  0   |  0   | EDSSI |  ELSI | ETBEI | ERBFI ]  (中断使能)
+--------------------------------------------------------------------------------------------------------
+ 010b      2      uart[2]   IIR(R)     R   [ FIFO使能[7:6]|  0   |    中断ID[3:1]       |   0   |中断挂起(0=有/1=无)]
+                            FCR(W)     W   [ 触发级别[7:6] |  0   |  0  |  DMA  |  清TX |  清RX  |使能FIFO]
+--------------------------------------------------------------------------------------------------------
+ 011b      3      uart[3]   LCR        RW  [ DLAB |  BC  |  SP  |  EP  |  PE  |  SB  |    字长[1:0] (11=8bit) ]
+                                               ^
+                                               +-- bit7 = 0; 地址 0/1 是 THR/RBR 和 IER
+--------------------------------------------------------------------------------------------------------
+ 100b      4      uart[4]   MCR        RW  
+--------------------------------------------------------------------------------------------------------
+ 101b      5      uart[5]   LSR        R   [FIFO错| TEMT | THRE |  BI  |  FE  |  PE  |  OE  |  DR  ]  (线路状态)
+                                                            		^
+                                                            		+-- bit5 THRE=1：TX FIFO 有空位，putch() 等这一位
+--------------------------------------------------------------------------------------------------------
+ 110b      6      uart[6]   MSR        R   
+--------------------------------------------------------------------------------------------------------
+ 111b      7      uart[7]   SCR        RW  
+========================================================================================================
+```
+
+
+
+###### b）`UART16550`的模式 1
+
+```
+========================================================================================================
+模式 1：DLAB = 1  (LCR 的 bit7 = 1) —— 除数锁存模式（写 uart[3] (LCR) = 0x80 进入）
+========================================================================================================
+  偏移     偏移     软件访问   名称      访问  bit7    bit6    bit5    bit4    bit3    bit2    bit1    bit0
+(二进制)  (十进制)
+--------------------------------------------------------------------------------------------------------
+ 000b      0       uart[0]   DLL      RW  [                    除数低字节 DLL[7:0]                   ]  (原 RBR/THR 暂不可用)
+--------------------------------------------------------------------------------------------------------
+ 001b      1       uart[1]   DLH      RW  [                    除数高字节 DLH[7:0]                   ]  (原 IER 暂不可用)
+--------------------------------------------------------------------------------------------------------
+ 010b      2       uart[2]   IIR(R)   R   [ 同模式0：中断标识寄存器 IIR ]                            (不受 DLAB 影响)
+                             FCR(W)   W   [ 同模式0：FIFO 控制寄存器 FCR ]
+--------------------------------------------------------------------------------------------------------
+ 011b      3       uart[3]   LCR      RW  [  1   |  BC  |  SP  |  EP  |  PE  |  SB  |    字长[1:0] (11=8bit) ]
+                                                  	 ^
+                                                     +-- bit7 = DLAB = 1：地址 0/1 已切换为 DLL / DLH
+--------------------------------------------------------------------------------------------------------
+ 100b      4       uart[4]   MCR      RW  [ 同模式0：Modem 控制 ]                                   (不受 DLAB 影响)
+--------------------------------------------------------------------------------------------------------
+ 101b      5       uart[5]   LSR      R   [FIFO错| TEMT | THRE |  BI  |  FE  |  PE  |  OE  |  DR  ]  (线路状态)
+                                                            		^
+                                                            		+-- bit5 THRE=1：TX FIFO 有空位，putch() 等这一位
+                                          [ 同模式0：线路状态，bit5 仍是 THRE ]     				  (不受 DLAB 影响)
+--------------------------------------------------------------------------------------------------------
+ 110b      6       uart[6]   MSR      R   [ 同模式0：Modem 状态 ]                                  (不受 DLAB 影响)
+--------------------------------------------------------------------------------------------------------
+ 111b      7       uart[7]   SCR      RW  [ 同模式0：暂存寄存器 ]                                   (不受 DLAB 影响)
+========================================================================================================
+```
+
+------
+
+##### 2）初始化后输出流程
+
+```text
+uart_init():
+  （初始模式 0）
+  进入模式 1 ：uart[3] = 0x80,DLAB=1 → 写 DLL=1 / DLH=0 → 
+  切回模式 0 ：uart[3] = 0x03,DLAB=0 和 8N1 → 使能/清空 FIFO
+        ↓
+波特率发生器开始按 D={DLH,DLL} 产生 enable 脉冲
+        ↓
+ enable 推动 uart_transmitter 从 TX FIFO 取数据、再串行发送
+        ↓
+putch():
+  while(!(LSR & 0x20)) 等 THRE=1（FIFO 有空间）
+  写 THR
+        ↓
+FIFO 不会再长期满，字符不会丢，能输出完整字符串
+```
+
+
+
+###### 第 1 步：切到模式 1 ，设置除数D
+
+```C
+uart[3] = 0x80;   // 切到模式 1 :设置uart[3](LCR) 的 bit7 (DLAB)=1
+uart[0] = 0x01;   // DLL = 1
+uart[1] = 0x00;   // DLH = 0
+```
+
+`uart[3] = 0x80 = 1000_0000b` 
+
+
+
+**为什么要切换模式1 ？**
+
+因为是 **`UART16550` 的地址 0/1 是复用的**，，只有在切换到模式 `1` 时，`uart[0]` 才为 `DLL`，`uart[1]`才为 `DLH` .
+
+- 地址 `3` (即`uart[3]`) 是 **`LCR`（Line Control Register）**。
+- `LCR` 的 **`bit7` 是 `DLAB`（Divisor Latch Access Bit）**。
+- 当 DLAB=1 时：
+  - 地址 `0`  (即`uart[0]`) 变成 **`DLL`（除数低 8 位）**
+  - 地址 `1`  (即`uart[1]`) 变成 **`DLH`（除数高 8 位）**
+
+标准 16550 的 `uart[3] (LCR)` 8 位定义：
+
+|        位        |      名称       |                       作用                        |
+| :--------------: | :-------------: | :-----------------------------------------------: |
+| <u>**bit 7**</u> | <u>**DLAB**</u> | <u>Divisor Latch Access Bit（除数锁存访问位）</u> |
+|      bit 6       |      `BC`       |            Break Control（发送 break）            |
+|      bit 5       |      `SP`       |                   Stick Parity                    |
+|      bit 4       |      `EP`       |                    Even Parity                    |
+|      bit 3       |      `PE`       |             Parity Enable  （校验位）             |
+|      bit 2       |      `SB`       |      Stop Bits（0=1位，1=1.5/2位）（停止位）      |
+|   `bit [1:0]`    |     `BITS`      |      数据位：`00`=5，`01`=6，`10`=7，`11`=8       |
+
+
+
+**为什么需要设置 除数D ？**
+
+1）产生 脉冲 `enable` **16 倍波特率采样脉冲（baud tick）**：
+
+- 硬件里的波特率发生器根据 \(D\) 计数，每数完 \(D\) 个时钟产生一个 `enable` 脉冲，送给 `uart_transmitter` / `uart_receiver`。
+
+- 想边写边取走 `uart16550` 上的数据，就需要`enable` ：
+
+  ```
+  enable <—— D={DLH,DLL}产生  <———  模式1设置DLH,DLL  <—— 需要写uart[3] LSR
+  						     ↓
+  						 设置波特率	
+  ```
+
+2）设置波特率
+
+- 波特率 和 除数D 的 关系
+
+  - 两个寄存器拼成 16 位除数 \(D = \{DLH, DLL\}\)。
+
+  - UART 内部用 **16 倍波特率过采样时钟**，波特率关系为：
+    $$
+    \text{baud} = \frac{f_{\text{clk}}}{16 \times D}
+    $$
+
+  - 如果想让波特率为115200，那么D需要设置为27
+
+    > 形如`115200 8N1`等方式来描述一组参数配置, 它表示波特率是115200
+
+  - 除数D 越小，波特率越大。
+
+    > 除数越小, 波特率越大, 传输速率越快, 但受电气特性的影响, 误码率也越高, 字符传送成功的概率越低; 相反, 除数越大, 波特率越小, 传输速率越慢, 软件等待的时间也越长. 
+
+------
+
+###### 第2步：切回模式 0 ，实现写入串口+初始化参数
+
+```C
+uart[3] = 0x03;   // LCR: DLAB=0 + 8N1
+```
+
+1）要实现写入 `uart16550`，就需要 在模式 0 写入 `THR`
+
+- 复位后 `DLAB`=0，此时：
+  - 地址 `0` = `RBR`/ `THR`（读写数据）
+  - 地址 `1` = IER（中断使能）
+
+```
+ 写入 THR <—— 切回模式 0 <—— 写入 uart[3] LSR 的bit 7 为 0
+ 						 ↓
+					 设置字符长度，校验位等，即8N1
+```
+
+2）初始化参数
+
+> 形如`115200 8N1`等方式来描述一组参数配置, 它表示波特率是115200, 字符长度是8位, 不带校验位, 1位停止位.
+
+`8N1` 是 `uart[3] = 0000_0011b`，表示：
+
+- **8**：`8` 位数据位
+- **N**：`No parity`，无校验
+- **1**：`1` 位停止位
+
+------
+
+###### 第 3 步：配置并清空 FIFO
+
+本质是初始化，且清除垃圾值。
+
+```c
+uart[2] = 0x07;   // FCR: 使能 FIFO + 清空 RX/TX FIFO
+```
+
+**如何实现全部取完串口数据，不溢出丢字符 ？**
+
+利用 `putch` 轮询 `uart[5] (LSR)`  的 bit 5（`lsr5r`，`THRE`），当 `lsr5==1`时，可以在串口写入，而 `lsr5==1`由 `tf_count==0` 且 `thre_set_en==1` 共同决定。
+
+```shell
+uart_regs.v:603:assign lsr5 = (tf_count==5'b0 && thre_set_en);  // transmitter fifo is empty
+```
+
+
+
+**设置`tf_count`的大小**
+
+- 作用：计数当前串口的 `data` 剩余个数
+
+- 地址 `2` 写操作是 **`FCR`（FIFO Control Register）**。
+- `0x07 = 0000_0111b`：
+  - bit 0 = 1：**使能 FIFO**；
+  - bit 1 = 1：**清空接收 FIFO**；
+  - bit 2 = 1：**清空发送 FIFO**。
+- 使能 FIFO 后进入 16550 FIFO 模式。
+- 清空 FIFO 保证启动时 `tf_count=0`，避免残留数据占满队列；
+
+
+
+**`tf_count`如何变化**
+
+```tex
+uart_transmitter发生器 --(enable = 1)--> 从 TX FIFO 取data -----+
+															  ↓
+											取一个data，tf_count减1
+```
+
+- `uart_transmitter` 只有在 `enable=1` （由除数D 决定）时才推进状态机、从 `TX FIFO` 取数据；
+- 若发送器不取数据 → `tf_count` 一直不减 → `FIFO` 满 16 → 写 `THR` 被丢弃，只看到前 16 个字符。
+
+
+
+**设置`thre_set_en==1`** 
+
+- 作用：计数传输 `wdata` 的时间
+
+- `thre_set_en` 受 `block_cnt` 控制，该计数器是用于写入数据后，需要等一段时间（计数器计数为0）传输完成后才能进行写下一个数据。复位时为1, 初始化为`block_value`,  不为零时每个脉冲`enable=1`减1，直到减为零时 `thre_set_en=1`。 
+
+  ```
+  uart_regs.v:746:assign thre_set_en = ~(|block_cnt);
+  ```
+
+-  `block_cnt` 受  `block_value`  控制，是**一个字符发送时间对应的计数值**，根据 `LCR` 的数据位/校验/停止位配置从 `lcr[3:0]` 查表得到。
+
+  - 比如：`block_value` 的计算（8 位数据 + 起始/停止位对应约 143 个 `enable` 节拍），确保发送一帧的计时正确。
+
+  - ```shell
+    Yang@yyl-Ubuntu:~/ysyx/ysyx-workbench/ysyxSoC/perip/uart16550/rtl$ grep -rn "thre_set_en\|block_cnt\|block_value"
+    uart_regs.v:377:wire       thre_set_en; // THRE status is delayed one character time when a character is written to fifo.
+    uart_regs.v:378:reg  [7:0] block_cnt;   // While counter counts, THRE status is blocked (delayed one character cycle)
+    uart_regs.v:379:reg  [7:0] block_value; // One character length minus stop bit
+    
+    uart_regs.v:722:    4'b0000                             : block_value =  95; // 6 bits
+    uart_regs.v:723:    4'b0100                             : block_value = 103; // 6.5 bits
+    uart_regs.v:724:    4'b0001, 4'b1000                    : block_value = 111; // 7 bits
+    uart_regs.v:725:    4'b1100                             : block_value = 119; // 7.5 bits
+    uart_regs.v:726:    4'b0010, 4'b0101, 4'b1001           : block_value = 127; // 8 bits
+    uart_regs.v:727:    4'b0011, 4'b0110, 4'b1010, 4'b1101  : block_value = 143; // 9 bits
+    uart_regs.v:728:    4'b0111, 4'b1011, 4'b1110           : block_value = 159; // 10 bits
+    uart_regs.v:729:    4'b1111                             : block_value = 175; // 11 bits
+    uart_regs.v:736:    block_cnt <= #1 8'd0;
+    uart_regs.v:739:    block_cnt <= #1 block_value;
+    uart_regs.v:741:  if (enable & block_cnt != 8'b0)  // only work on enable times
+    uart_regs.v:742:    block_cnt <= #1 block_cnt - 1;  // decrement break counter
+    ```
+
+---
+
+##### 3）`MMIO` 的 store 指令
+
+###### 地址低 2 bit 是否清零
+
+- `MMIO` 的 地址低 2 bit不能清零：需要定位到第几个 `UART` 寄存器。
+
+- `SRAM` 的地址低 2 bit 必须清零：需要对齐 再按照 `wstrb`写入，`AXI4`的规定。
+
+###### 其余的值
+
+- `Mem_wdata` 和 `wstrb` 均和普通 `store` 指令一样
+
+
+
+
+
+
+
+
+
+
+
