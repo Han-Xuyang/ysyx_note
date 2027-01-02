@@ -1585,19 +1585,24 @@ uart_transmitter发生器 --(enable = 1)--> 从 TX FIFO 取data -----+
 
 ##### 3）`MMIO` 的 store 指令
 
-###### 地址低 2 bit 是否清零
+###### a. `UART16550` 是如何取写数据的？
+
+`UART16550`的 APB 封装 `uart_top_apb.v` 是这么取写数据的：
+
+- `reg_adr = in_paddr[2:0]`：`0x10000003` → 寄存器 3（`LCR`）
+- 但写数据按 `in_paddr[1:0]` 从 `in_pwdata` 里取对应字节：`2'b11` → `in_pwdata[31:24]`（小端默认分支）
+
+###### b. 如何设置`MMIO`的相关值
 
 - `MMIO` 的 `addr[1:0]` 不能清零：需要定位到第几个 `UART` 寄存器。
 
 - `SRAM` 的 `addr[1:0]` 2 bit 必须清零：需要对齐 再按照 `wstrb`写入，`AXI4`的规定。
 
-###### 其余的值
-
-- `Mem_wdata` 和 `wstrb` 均和普通 `store` 指令一样
+- 其余的值：`Mem_wdata` 和 `wstrb` 均和普通 `store` 指令一样
 
 
 
-#### 适用`MMIO`的`Difftest`
+##### 4）适用`MMIO`的`Difftest`
 
 当遇到 `addr` 是UART的 `MMIO` 指令时，直接同步把 `npc` 的寄存器的内容同步到 `nemu`，`nemu`不进行执行。
 
