@@ -1,3 +1,117 @@
+# git基本操作
+
+## 1）创建/切换/删除 分支
+
+```bash
+git branch               #查看所有分支/查看当前分支*
+git status               #查看当前分支
+git checkout 分支名       #切换到某个分支/Hash的前4位，即可创建一个对应的新分支
+git checkout -b 分支名    #创建某个分支
+git branch -D 11a4       #删除叫11a4的分支
+```
+
+## 2）操作分支
+
+### a.查看分支内容
+
+```bash
+git log                          #查看新的提交信息
+git status                       #查看文件有哪些变化
+git diff                         #更直观的看有哪些变化
+git show 11a4:semu.c >> 11a4.c   #查看11a4分支下的semu.c文件，并且存储到11a4.c文件里
+```
+
+==绝对不要==使用这个读档，==比这个存档新的所有记录都将被删除==，这意为着不能随便回到"将来"了.
+
+```bash
+git reset --hard 2faa0         #绝对不要使用这个读档
+```
+
+### b.给分支添加新文件
+
+``` bash
+git add (文件名)file.c         #把当前文件存到暂存区
+git add .                     #把所有改动过的文件存到暂存区
+git reset HEAD minirv32       #清除刚刚提交该分支的文件
+git status                    #再次确认文件列表
+git commit                    #把暂存区所有文件提交到永久区，会进入vim进行编辑
+git commit --allow-empty      #这样允许提交没做任何修改的相同文件
+git commit  文件名1 文件名2     #把暂存区的2个文件提交到永久区
+git commit -m                 #把暂存区所有文件提交到永久区，不会进入vim，直接提交编辑内容
+```
+
+### c.合并分支（待测试）
+
+```bash
+git checkout master               #先切换到主分支
+git merge 11a4（要合并的分支名）     #合并11a4到master，但不删除11a4
+```
+
+## 3）自己的常用git指令
+
+```bash
+git add 文件(夹)名  #把当前文件存到暂存区
+git switch tracer-ysyx  # 切换仓库
+git restore .      #丢弃主仓库当前所有未git commit的修改（就是红色的）
+git restore --staged . #清除暂存区
+git restore --staged homework/Two_way_switch/obj_dir/Vtop* #清除暂存区中某个特定的文件
+git rm --cached -f nemu/tools/capstone/repo  #删除暂存区的某个文件夹
+git ls-tree tracer-ysyx #查看分支tracer-ysyx的目录
+git ls-tree tracer-ysyx:homework #查看tracer-ysyx分支下文件夹homework的目录
+cat scripts/pdk/icsprout55.tcl  #获取该tcl文件
+
+#提交错分支的话，这样可以纠正
+git switch tracer-ysyx  # 切换到最终需要提交到的分支下
+git cherry-pick b6eb88(错误提交的Hash编号) 
+```
+
+
+
+# 批处理测试
+
+```shell
+make ARCH=riscv32e-ysyxsoc run ALL="char-test" -j
+make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift" -j
+# 所有测试程序的集合 -j8
+make ARCH=riscv32e-npc run ALL="recursion crc32 if-else shift unalign bit add hello-str bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
+make ARCH=riscv32-nemu run ALL="recursion crc32 if-else shift unalign bit add hello-str bubble-sort movsx leap-year add-longlong max quick-sort fib shuixianhua div pascal mul-longlong select-sort sum fact wanshu dummy prime switch sub-longlong goldbach load-store to-lower-case string mov-c min3 matrix-mul mersenne" -j8
+```
+
+需要命令里面不要`-e $(ELF_FILE)`和`-v`，以及关闭`sdb`，其他的无所谓：
+
+```makefile
+run: insert-arg
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="-t -d -w -b $(NPCFLAGS)" IMG=$(IMAGE).bin 
+        #-e $(ELF_FILE)(ftrace) 
+        #-v(vga) -t(itrace & mtrace) -w(wtrace) -b(no sdb) -d(difftest)
+```
+
+最大可以一次并行`-j`14个测试文件，但是15个会闪退，可能是内存上限，可以依靠`-j4`或者`-j8`来规定最大并行数量。
+
+
+
+# 从一堆 Warning 里挖出 Error
+
+`Verilator` 默认会把所有 warning 都打出来，把真正的 error 淹没。下面几招可以把 error 单独揪出来。
+
+方法 1：把输出重定向到文件，再 `grep`（最直接）
+
+```bash
+make ARCH=riscv32e-npc run ALL=dummy > build.log 2>&1
+# 然后 只看错误
+grep -nE "%Error|error:|undefined reference|Error [0-9]" build.log
+```
+
+写法 2：一边跑一边过滤，只显示错误
+
+```bash
+make ARCH=riscv32e-npc run ALL=dummy 2>&1 | grep -E "%Error|error:|undefined reference|Exiting due"
+```
+
+------
+
+
+
 # B2-`SoC`计算机系统
 
 ## ysyxSoC
@@ -1247,15 +1361,15 @@ A：
  010b      2       uart[2]   IIR(R)   R   [ 同模式0：中断标识寄存器 IIR ]                            (不受 DLAB 影响)
                              FCR(W)   W   [ 同模式0：FIFO 控制寄存器 FCR ]
 --------------------------------------------------------------------------------------------------------
- 011b      3       uart[3]   LCR      RW  [  1   |  BC  |  SP  |  EP  |  PE  |  SB  |    字长[1:0] (11=8bit) ]
-                                                  	 ^
-                                                     +-- bit7 = DLAB = 1：地址 0/1 已切换为 DLL / DLH
+ 011b      3       uart[3]   LCR      RW  [  DLAB  |  BC  |  SP  |  EP  |  PE  |  SB  |    字长[1:0] (11=8bit) ]
+                                               ^
+                                               +-- bit7 = DLAB = 1：地址 0/1 已切换为 DLL / DLH
 --------------------------------------------------------------------------------------------------------
  100b      4       uart[4]   MCR      RW  [ 同模式0：Modem 控制 ]                                   (不受 DLAB 影响)
 --------------------------------------------------------------------------------------------------------
  101b      5       uart[5]   LSR      R   [FIFO错| TEMT | THRE |  BI  |  FE  |  PE  |  OE  |  DR  ]  (线路状态)
-                                                            		^
-                                                            		+-- bit5 THRE=1：TX FIFO 有空位，putch() 等这一位
+                                                            ^
+                                                            +-- bit5 THRE=1：TX FIFO 有空位，putch() 等这一位
                                           [ 同模式0：线路状态，bit5 仍是 THRE ]     				  (不受 DLAB 影响)
 --------------------------------------------------------------------------------------------------------
  110b      6       uart[6]   MSR      R   [ 同模式0：Modem 状态 ]                                  (不受 DLAB 影响)
@@ -1443,7 +1557,7 @@ uart_transmitter发生器 --(enable = 1)--> 从 TX FIFO 取data -----+
   uart_regs.v:746:assign thre_set_en = ~(|block_cnt);
   ```
 
--  `block_cnt` 受  `block_value`  控制，是**一个字符发送时间对应的计数值**，根据 `LCR` 的数据位/校验/停止位配置从 `lcr[3:0]` 查表得到。
+- `block_cnt` 受  `block_value`  控制，是**一个字符发送时间对应的计数值**，根据 `LCR` 的数据位/校验/停止位配置从 `lcr[3:0]` 查表得到。
 
   - 比如：`block_value` 的计算（8 位数据 + 起始/停止位对应约 143 个 `enable` 节拍），确保发送一帧的计时正确。
 
@@ -1473,9 +1587,9 @@ uart_transmitter发生器 --(enable = 1)--> 从 TX FIFO 取data -----+
 
 ###### 地址低 2 bit 是否清零
 
-- `MMIO` 的 地址低 2 bit不能清零：需要定位到第几个 `UART` 寄存器。
+- `MMIO` 的 `addr[1:0]` 不能清零：需要定位到第几个 `UART` 寄存器。
 
-- `SRAM` 的地址低 2 bit 必须清零：需要对齐 再按照 `wstrb`写入，`AXI4`的规定。
+- `SRAM` 的 `addr[1:0]` 2 bit 必须清零：需要对齐 再按照 `wstrb`写入，`AXI4`的规定。
 
 ###### 其余的值
 
@@ -1483,7 +1597,13 @@ uart_transmitter发生器 --(enable = 1)--> 从 TX FIFO 取data -----+
 
 
 
+#### 适用`MMIO`的`Difftest`
 
+当遇到 `addr` 是UART的 `MMIO` 指令时，直接同步把 `npc` 的寄存器的内容同步到 `nemu`，`nemu`不进行执行。
+
+
+
+## 可重复编程的非易失存储器
 
 
 
